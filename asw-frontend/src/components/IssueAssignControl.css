@@ -1,0 +1,111 @@
+.issue-assign-control {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.issue-assign-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition:
+    border-color var(--anim),
+    background var(--anim);
+}
+
+.issue-assign-trigger:hover,
+.issue-assign-trigger--open {
+  border-color: var(--border);
+  background: var(--surface-elevated, rgba(0, 0, 0, 0.03));
+}
+
+.issue-assign-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.issue-assign-trigger .user-avatar {
+  pointer-events: none;
+  min-width: 0;
+}
+
+.issue-assign-trigger-caret {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.issue-assign-menu {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg, 0 12px 32px rgba(15, 23, 42, 0.14));
+  overflow-y: auto;
+}
+
+.issue-assign-menu--floating {
+  z-index: 1000;
+}
+
+.issue-assign-menu-title {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.issue-assign-user-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.issue-assign-user-option {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  transition: background var(--anim);
+}
+
+.issue-assign-user-option:hover {
+  background: var(--accent-soft);
+}
+
+.issue-assign-user-option[aria-selected='true'] {
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.issue-assign-user-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.issue-assign-user-option .user-avatar {
+  pointer-events: none;
+}
+

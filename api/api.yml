@@ -1,0 +1,2311 @@
+openapi: 3.0.3
+info:
+  title: ASW Projecte API
+  version: "1.0.0"
+  description: API REST (Richardson level 2) for issues and catalog resources.
+
+servers:
+  - url: https://asw-projecte-c1zk.onrender.com
+    description: Production server
+
+tags:
+  - name: Health
+  - name: Issues
+  - name: Statuses
+  - name: Priorities
+  - name: Types
+  - name: Severities
+  - name: Tags
+  - name: DueDates
+  - name: Users
+  - name: Comments
+
+paths:
+  /api/health/:
+    get:
+      tags: [Health]
+      summary: Health check
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: API is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/openapi.yml:
+    get:
+      tags: [Health]
+      summary: Download OpenAPI document
+      responses:
+        "200":
+          description: OpenAPI YAML
+
+  /api/issues/:
+    get:
+      tags: [Issues]
+      summary: List issues
+      description: |
+        You can combine filters and ordering in the same request.
+
+        Quick filter guide:
+        - Search text: `q`
+        - By id: `assigned_to`, `created_by`, `tags`
+        - By name: `type__name`, `status__name`, `severity__name`, `priority__name`
+        - Multiple values (comma-separated): `assigned_to_in`, `created_by_in`, `tags_in`, `type_name_in`, `status_name_in`, `severity_name_in`, `priority_name_in`
+
+        Ordering:
+        Use `ordering` with one or more values separated by commas.
+        Available keys: `modified`, `subject`, `type`, `status`, `severity`, `priority`, `assigned_to`.
+        Add `-` in front for descending order.
+
+        Note:
+        In this project, `modified` maps to `created_at` because issues do not have an `updated_at` field.
+
+        Issue create/update:
+        For `type`, `severity`, `priority`, `status` and `assigned_to`, send the related id.
+        Numeric strings are accepted too (for example `"1"`).
+
+        Example:
+        `?q=pau&status_name_in=New,In Progress&assigned_to_in=1,2&ordering=-modified,priority`
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - in: query
+          name: q
+          required: false
+          schema:
+            type: string
+          description: Search text for subject and description
+        - in: query
+          name: assigned_to
+          required: false
+          schema:
+            type: integer
+          description: Filter by assigned user id
+        - in: query
+          name: created_by
+          required: false
+          schema:
+            type: integer
+          description: Filter by creator user id
+        - in: query
+          name: type__name
+          required: false
+          schema:
+            type: string
+          description: Filter by type name
+        - in: query
+          name: status__name
+          required: false
+          schema:
+            type: string
+          description: Filter by status name
+        - in: query
+          name: severity__name
+          required: false
+          schema:
+            type: string
+          description: Filter by severity name
+        - in: query
+          name: priority__name
+          required: false
+          schema:
+            type: string
+          description: Filter by priority name
+        - in: query
+          name: tags
+          required: false
+          schema:
+            type: integer
+          description: Filter by tag id
+        - in: query
+          name: assigned_to_in
+          required: false
+          schema:
+            type: string
+          description: Filter by multiple assigned user ids (separats per comes ), e.g. 1,2
+        - in: query
+          name: created_by_in
+          required: false
+          schema:
+            type: string
+          description: Filter by multiple creator user ids (separats per comes ), e.g. 1,3
+        - in: query
+          name: tags_in
+          required: false
+          schema:
+            type: string
+          description: Filter by multiple tag ids (separats per comes ), e.g. 2,5
+        - in: query
+          name: type_name_in
+          required: false
+          schema:
+            type: string
+          description: Filter by multiple type names (separats per comes ), e.g. Bug,Task
+        - in: query
+          name: status_name_in
+          required: false
+          schema:
+            type: string
+          description: Filter by multiple status names (separats per comes ), e.g. New,Closed
+        - in: query
+          name: severity_name_in
+          required: false
+          schema:
+            type: string
+          description: Filter by multiple severity names (separats per comes )
+        - in: query
+          name: priority_name_in
+          required: false
+          schema:
+            type: string
+          description: Filter by multiple priority names (separats per comes )
+        - in: query
+          name: ordering
+          required: false
+          schema:
+            type: string
+            example: -modified,priority
+          description: Comma-separated ordering keys (web aliases). Example `-modified,priority`.
+      responses:
+        "200":
+          description: Issue list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Issue"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Issues]
+      summary: Create issue
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IssueCreate"
+      responses:
+        "201":
+          description: Issue created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Issue"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/issues/bulk/:
+    post:
+      tags: [Issues]
+      summary: Bulk create issues
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/IssueBulkCreateItem"
+      responses:
+        "201":
+          description: Issues created
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Issue"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/issues/{id}/:
+    get:
+      tags: [Issues]
+      summary: Get issue detail
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "200":
+          description: Issue detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Issue"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Issues]
+      summary: Replace issue (creator only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IssueUpdate"
+      responses:
+        "200":
+          description: Issue updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Issue"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Issues]
+      summary: Partially update issue (creator only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IssueUpdate"
+      responses:
+        "200":
+          description: Issue updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Issue"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Issues]
+      summary: Delete issue (creator only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "204":
+          description: Issue deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/assign/:
+    put:
+      tags: [Issues]
+      summary: Assign issue to a user or unassign
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignIssueRequest"
+            examples:
+              assign:
+                value:
+                  assigned_to_id: 5
+              unassign:
+                value:
+                  assigned_to_id: null
+      responses:
+        "200":
+          description: Assignment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssueAssignmentResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/assign-to-me/:
+    put:
+      tags: [Issues]
+      summary: Assign issue to authenticated user
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "200":
+          description: Assignment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssueAssignmentResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/change-status/:
+    put:
+      tags: [Issues]
+      summary: Change issue status
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status_id:
+                  type: integer
+                  nullable: true
+              required: [status_id]
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  subject:
+                    type: string
+                  status:
+                    type: string
+                    nullable: true
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/deadlines/:
+    get:
+      tags: [Issues]
+      summary: Get issue deadline
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "200":
+          description: Deadline info
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    due_date:
+                      type: string
+                      format: date
+                    due_date_reason:
+                      type: string
+                      nullable: true
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    post:
+      tags: [Issues]
+      summary: Set issue deadline
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                due_date:
+                  type: string
+                  format: date
+                due_date_reason:
+                  type: string
+                  nullable: true
+              required: [due_date]
+      responses:
+        "201":
+          description: Deadline created
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Issues]
+      summary: Remove issue deadline
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "204":
+          description: Deadline removed
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/activities/:
+    get:
+      tags: [Issues]
+      summary: List activities for an issue
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "200":
+          description: Activity list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IssueActivity"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/watchers/:
+    post:
+      tags: [Issues]
+      summary: Add authenticated user as watcher
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "201":
+          description: Watcher added
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/watchers/multiple/:
+    post:
+      tags: [Issues]
+      summary: Add multiple watchers by user ids
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_ids:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        "201":
+          description: Watchers added
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/watchers/{user_id}/:
+    delete:
+      tags: [Issues]
+      summary: Remove watcher
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+        - in: path
+          name: user_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Watcher removed
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/attachments/:
+    get:
+      tags: [Issues]
+      summary: List issue attachments
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "200":
+          description: Attachment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Attachment"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    post:
+      tags: [Issues]
+      summary: Upload issue attachment (creator only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required: [file]
+      responses:
+        "201":
+          description: Attachment uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Attachment"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/attachments/{attachment_id}/:
+    delete:
+      tags: [Issues]
+      summary: Delete issue attachment (creator only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+        - in: path
+          name: attachment_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Attachment deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/comments/:
+    get:
+      tags: [Comments]
+      summary: List comments for an issue
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      responses:
+        "200":
+          description: Comment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    post:
+      tags: [Comments]
+      summary: Add comment to an issue
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentCreate"
+      responses:
+        "201":
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/issues/{id}/comments/{comment_id}/:
+    get:
+      tags: [Comments]
+      summary: Get comment
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+        - $ref: "#/components/parameters/CommentId"
+      responses:
+        "200":
+          description: Comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Comments]
+      summary: Replace comment (author only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+        - $ref: "#/components/parameters/CommentId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentUpdate"
+      responses:
+        "200":
+          description: Comment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Comments]
+      summary: Partially update comment (author only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+        - $ref: "#/components/parameters/CommentId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentUpdate"
+      responses:
+        "200":
+          description: Comment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Comments]
+      summary: Delete comment (author only)
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IssueId"
+        - $ref: "#/components/parameters/CommentId"
+      responses:
+        "204":
+          description: Comment deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/priorities/:
+    get:
+      tags: [Priorities]
+      summary: List priorities
+      security: [{ ApiKeyAuth: [] }]
+      responses:
+        "200":
+          description: Priority list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Priority"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Priorities]
+      summary: Create priority
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriorityCreate"
+      responses:
+        "201":
+          description: Priority created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Priority"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/priorities/{id}/:
+    get:
+      tags: [Priorities]
+      summary: Get priority
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "200":
+          description: Priority detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Priority"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Priorities]
+      summary: Update priority
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriorityUpdate"
+      responses:
+        "200":
+          description: Priority updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Priority"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Priorities]
+      summary: Partially update priority
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriorityUpdate"
+      responses:
+        "200":
+          description: Priority updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Priority"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Priorities]
+      summary: Delete priority
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "204":
+          description: Priority deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/types/:
+    get:
+      tags: [Types]
+      summary: List types
+      security: [{ ApiKeyAuth: [] }]
+      responses:
+        "200":
+          description: Type list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Type"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Types]
+      summary: Create type
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TypeCreate"
+      responses:
+        "201":
+          description: Type created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Type"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/types/{id}/:
+    get:
+      tags: [Types]
+      summary: Get type
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "200":
+          description: Type detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Type"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Types]
+      summary: Update type
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TypeUpdate"
+      responses:
+        "200":
+          description: Type updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Type"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Types]
+      summary: Partially update type
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TypeUpdate"
+      responses:
+        "200":
+          description: Type updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Type"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Types]
+      summary: Delete type
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "204":
+          description: Type deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/severities/:
+    get:
+      tags: [Severities]
+      summary: List severities
+      security: [{ ApiKeyAuth: [] }]
+      responses:
+        "200":
+          description: Severity list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Severity"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Severities]
+      summary: Create severity
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeverityCreate"
+      responses:
+        "201":
+          description: Severity created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Severity"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/severities/{id}/:
+    get:
+      tags: [Severities]
+      summary: Get severity
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "200":
+          description: Severity detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Severity"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Severities]
+      summary: Update severity
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeverityUpdate"
+      responses:
+        "200":
+          description: Severity updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Severity"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Severities]
+      summary: Partially update severity
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeverityUpdate"
+      responses:
+        "200":
+          description: Severity updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Severity"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Severities]
+      summary: Delete severity
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "204":
+          description: Severity deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/tags/:
+    get:
+      tags: [Tags]
+      summary: List tags
+      security: [{ ApiKeyAuth: [] }]
+      responses:
+        "200":
+          description: Tag list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tag"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Tags]
+      summary: Create tag
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagCreate"
+      responses:
+        "201":
+          description: Tag created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/tags/{id}/:
+    get:
+      tags: [Tags]
+      summary: Get tag
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "200":
+          description: Tag detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Tags]
+      summary: Update tag
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagUpdate"
+      responses:
+        "200":
+          description: Tag updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Tags]
+      summary: Partially update tag
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagUpdate"
+      responses:
+        "200":
+          description: Tag updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Tags]
+      summary: Delete tag
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "204":
+          description: Tag deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/due-dates/:
+    get:
+      tags: [DueDates]
+      summary: List due dates
+      security: [{ ApiKeyAuth: [] }]
+      responses:
+        "200":
+          description: Due date list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DueDate"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [DueDates]
+      summary: Create due date
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DueDateCreate"
+      responses:
+        "201":
+          description: Due date created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDate"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/due-dates/{id}/:
+    get:
+      tags: [DueDates]
+      summary: Get due date
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "200":
+          description: Due date detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDate"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [DueDates]
+      summary: Update due date
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DueDateUpdate"
+      responses:
+        "200":
+          description: Due date updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDate"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [DueDates]
+      summary: Partially update due date
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DueDateUpdate"
+      responses:
+        "200":
+          description: Due date updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDate"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [DueDates]
+      summary: Delete due date
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "204":
+          description: Due date deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/users/:
+    get:
+      tags: [Users]
+      summary: List users
+      security: [{ ApiKeyAuth: [] }]
+      responses:
+        "200":
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserListItem"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/users/{id}/:
+    get:
+      tags: [Users]
+      summary: Get user profile
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Users]
+      summary: Replace profile fields (own user only; use multipart for avatar)
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Users]
+      summary: Partially update profile (own user only; use multipart for avatar)
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/users/{id}/assigned-issues/:
+    get:
+      tags: [Users, Issues]
+      summary: List assigned open issues for this user
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+        - in: query
+          name: ordering
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Assigned issues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Issue"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/users/{id}/watched-issues/:
+    get:
+      tags: [Users, Issues]
+      summary: List watched issues for this user
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+        - in: query
+          name: ordering
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Watched issues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Issue"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/statuses/:
+    get:
+      tags: [Statuses]
+      summary: List statuses
+      security: [{ ApiKeyAuth: [] }]
+      responses:
+        "200":
+          description: Status list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Status"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Statuses]
+      summary: Create status
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusCreate"
+      responses:
+        "201":
+          description: Status created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/statuses/{id}/:
+    get:
+      tags: [Statuses]
+      summary: Get status detail
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "200":
+          description: Status detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [Statuses]
+      summary: Update status
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Statuses]
+      summary: Partially update status
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Statuses]
+      summary: Delete status
+      security: [{ ApiKeyAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GenericId"
+      responses:
+        "204":
+          description: Status deleted
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+
+  parameters:
+    IssueId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    GenericId:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    CommentId:
+      in: path
+      name: comment_id
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    UnauthorizedError:
+      description: Invalid or missing API key
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    BadRequestError:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ForbiddenError:
+      description: Not allowed for this resource
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required: [detail]
+
+    HealthResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        service:
+          type: string
+          example: projecte-api
+        user:
+          type: string
+          example: pau el millor
+      required: [ok, service, user]
+
+    UserListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        display_name:
+          type: string
+          nullable: true
+      required: [id, username]
+
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        display_name:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+      required: [id, username]
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+          nullable: true
+        first_name:
+          type: string
+        last_name:
+          type: string
+        display_name:
+          type: string
+        bio:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+          description: Absolute URL when set
+      required: [id, username]
+
+    UserProfileUpdate:
+      type: object
+      properties:
+        bio:
+          type: string
+          maxLength: 210
+        avatar:
+          type: string
+          format: binary
+          description: Image file
+
+    ProfileComment:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        issue_id:
+          type: integer
+        issue_subject:
+          type: string
+      required: [id, content, issue_id, issue_subject]
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        issue:
+          type: integer
+          description: Issue id
+        username:
+          type: string
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, issue, username, content]
+
+    CommentCreate:
+      type: object
+      properties:
+        content:
+          type: string
+      required: [content]
+
+    CommentUpdate:
+      type: object
+      properties:
+        content:
+          type: string
+      required: [content]
+
+    Issue:
+      type: object
+      properties:
+        id:
+          type: integer
+        ref:
+          type: integer
+          nullable: true
+        subject:
+          type: string
+        description:
+          type: string
+          nullable: true
+        is_blocked:
+          type: boolean
+        blocked_reason:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/Status"
+          nullable: true
+        priority:
+          $ref: "#/components/schemas/Priority"
+          nullable: true
+        type:
+          $ref: "#/components/schemas/Type"
+          nullable: true
+        severity:
+          $ref: "#/components/schemas/Severity"
+          nullable: true
+        assigned_to:
+          $ref: "#/components/schemas/UserSummary"
+          nullable: true
+        created_by:
+          $ref: "#/components/schemas/UserSummary"
+          nullable: true
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+        watchers:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserSummary"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attachment"
+        due_date_config:
+          $ref: "#/components/schemas/DueDate"
+          nullable: true
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/IssueActivity"
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        due_date_reason:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, subject]
+
+    IssueCreate:
+      type: object
+      properties:
+        subject:
+          type: string
+        description:
+          type: string
+        priority:
+          type: integer
+          nullable: true
+          description: Priority id
+        type:
+          type: integer
+          nullable: true
+        severity:
+          type: integer
+          nullable: true
+        status:
+          type: integer
+          nullable: true
+        assigned_to:
+          type: integer
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        due_date_reason:
+          type: string
+          nullable: true
+        tag_ids:
+          type: array
+          items:
+            type: integer
+      required: [subject, description]
+
+    IssueUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+        description:
+          type: string
+        priority:
+          type: integer
+          nullable: true
+        type:
+          type: integer
+          nullable: true
+        severity:
+          type: integer
+          nullable: true
+        status:
+          type: integer
+          nullable: true
+        assigned_to:
+          type: integer
+          nullable: true
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        due_date_reason:
+          type: string
+          nullable: true
+        tag_ids:
+          type: array
+          items:
+            type: integer
+
+    PaginatedIssueList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Issue"
+      required: [count, results]
+
+    AssignIssueRequest:
+      type: object
+      properties:
+        assigned_to_id:
+          type: integer
+          nullable: true
+      required: [assigned_to_id]
+
+    IssueAssignmentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        assigned_to:
+          type: string
+          nullable: true
+        assigned_to_id:
+          type: integer
+          nullable: true
+      required: [id, subject, assigned_to, assigned_to_id]
+
+    Priority:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+      required: [id, name, color]
+
+    PriorityCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+      required: [name]
+
+    PriorityUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+      additionalProperties: false
+
+    Type:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+      required: [id, name, color]
+
+    TypeCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+      required: [name]
+
+    TypeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+      additionalProperties: false
+
+    Severity:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+      required: [id, name, color]
+
+    SeverityCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+      required: [name]
+
+    SeverityUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+      additionalProperties: false
+
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+      required: [id, name, color]
+
+    TagCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+      required: [name]
+
+    TagUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+      additionalProperties: false
+
+    Status:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        color:
+          type: string
+        is_closed:
+          type: boolean
+      required: [id, name, color, is_closed]
+
+    StatusCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+          nullable: true
+        is_closed:
+          type: boolean
+      required: [name]
+
+    StatusUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+        is_closed:
+          type: boolean
+      additionalProperties: false
+
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: integer
+        file:
+          type: string
+          nullable: true
+        uploaded_by:
+          $ref: "#/components/schemas/UserSummary"
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id]
+
+    IssueActivityUser:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        display_name:
+          type: string
+          nullable: true
+      required: [id, username]
+
+    IssueActivity:
+      type: object
+      properties:
+        id:
+          type: integer
+        user:
+          $ref: "#/components/schemas/IssueActivityUser"
+        action:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required: [id, action, created_at]
+
+    IssueBulkCreateItem:
+      type: object
+      properties:
+        subject:
+          type: string
+        description:
+          type: string
+          nullable: true
+        type_id:
+          type: integer
+          nullable: true
+        status_id:
+          type: integer
+          nullable: true
+        severity_id:
+          type: integer
+          nullable: true
+        priority_id:
+          type: integer
+          nullable: true
+      required: [subject]
+
+    DueDate:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        days_to_due_date:
+          type: integer
+          nullable: true
+        before_after:
+          type: string
+          nullable: true
+      required: [id, name]
+
+    DueDateCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        days_to_due_date:
+          type: integer
+          nullable: true
+        before_after:
+          type: string
+          nullable: true
+      required: [name]
+
+    DueDateUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        days_to_due_date:
+          type: integer
+          nullable: true
+        before_after:
+          type: string
+          nullable: true
+      additionalProperties: false

@@ -1,0 +1,74 @@
+.taiga-mark {
+  position: relative;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+
+.taiga-mark--md {
+  width: 72px;
+  height: 72px;
+}
+
+.taiga-mark--sm,
+.taiga-mark--xs {
+  overflow: hidden;
+}
+
+.taiga-mark--sm .taiga-mark-inner,
+.taiga-mark--xs .taiga-mark-inner {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  transform-origin: top left;
+}
+
+.taiga-mark--sm .taiga-mark-inner {
+  transform: scale(calc(48 / 72));
+}
+
+.taiga-mark--xs .taiga-mark-inner {
+  transform: scale(calc(28 / 72));
+}
+
+.taiga-mark--sm {
+  width: 48px;
+  height: 48px;
+}
+
+/* Compacte al cercador de la toolbar */
+.taiga-mark--xs {
+  width: 28px;
+  height: 28px;
+}
+
+.taiga-shape {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  left: 16px;
+  top: 16px;
+  transform-origin: center;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  opacity: 0.75;
+}
+
+.taiga-a {
+  background: #34d399;
+  transform: rotate(0deg) translateY(-16px);
+}
+.taiga-b {
+  background: #60d5d5;
+  transform: rotate(72deg) translateY(-16px);
+}
+.taiga-c {
+  background: #a78bfa;
+  transform: rotate(144deg) translateY(-16px);
+}
+.taiga-d {
+  background: #64748b;
+  transform: rotate(216deg) translateY(-16px);
+}
+.taiga-e {
+  background: #94a3b8;
+  transform: rotate(288deg) translateY(-16px);
+}

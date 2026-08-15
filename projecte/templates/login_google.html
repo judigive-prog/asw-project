@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in</title>
+    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.3">
+</head>
+<body>
+    <main class="login-screen">
+        <section class="login-card">
+            <div class="taiga-mark" aria-hidden="true">
+                <span class="taiga-shape taiga-a"></span>
+                <span class="taiga-shape taiga-b"></span>
+                <span class="taiga-shape taiga-c"></span>
+                <span class="taiga-shape taiga-d"></span>
+                <span class="taiga-shape taiga-e"></span>
+            </div>
+            <h1 class="login-brand">Taiga</h1>
+            <p class="login-tagline">LOVE YOUR PROJECT</p>
+            <p class="login-subtitle">Projecte AWS Entrega 1</p>
+
+            <a class="btn-google-login" href="{% url 'google_login' %}?process=login">
+                Iniciar sesión con Google
+            </a>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.9">
+</head>
+<body class="taiga-list-body taiga-confirm-page">
+    <main class="taiga-confirm-wrap" aria-labelledby="confirm-title">
+        <section class="taiga-confirm-card">
+            <h1 id="confirm-title">{{ title }}</h1>
+            <p class="taiga-confirm-text">Are you sure you want to continue?</p>
+            <p class="taiga-confirm-item">{{ item_name }}</p>
+
+            <div class="taiga-confirm-actions">
+                <a href="{{ cancel_url }}" class="taiga-confirm-cancel">Cancel</a>
+                <form method="post" action="{{ action_url }}">
+                    {% csrf_token %}
+                    <button type="submit" class="taiga-confirm-delete">{{ confirm_label|upper }}</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

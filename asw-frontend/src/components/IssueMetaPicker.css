@@ -1,0 +1,102 @@
+.issue-meta-picker {
+  position: relative;
+}
+
+.issue-meta-picker > summary {
+  list-style: none;
+}
+
+.issue-meta-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.issue-meta-picker > summary::marker {
+  content: '';
+}
+
+.issue-meta-picker-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.issue-meta-picker-current::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  opacity: 0.75;
+}
+
+.issue-meta-picker[open] .issue-meta-picker-current::after {
+  transform: rotate(225deg) translateY(-1px);
+}
+
+.issue-meta-picker[disabled] .issue-meta-picker-current {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.issue-meta-picker-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 148px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 4px;
+  z-index: 35;
+}
+
+.issue-meta-picker-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 4px;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.issue-meta-picker-option:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.issue-meta-picker-option-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.issue-meta-picker-option:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.issue-meta-picker .issue-meta-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}

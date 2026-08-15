@@ -1,0 +1,15 @@
+.issue-due-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  cursor: help;
+  vertical-align: middle;
+}
+
+.issue-due-icon svg {
+  width: 16px;
+  height: 16px;
+}

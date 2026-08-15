@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activities for Issue #{{ issue.id }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="topbar">
+    <a href="{% url 'issue_list' %}" class="topbar-title">Issues</a>
+    {% include 'includes/topbar_user_menu.html' %}
+</div>
+
+<div class="page-header">
+    <h1><a href="{% url 'issue_detail' issue.id %}" class="issue-link">{{ issue.subject }}</a>'s activities</h1>
+</div>
+
+<main class="activities-page">
+    <div class="activities-container">
+        {% if activities %}
+            <ul class="activities-list">
+                {% for activity in activities %}
+                <li class="activity-item">
+                    <div class="activity-user">
+                        {% if activity.user.avatar %}
+                            <img class="activity-avatar" src="{{ activity.user.avatar.url }}" alt="" width="32" height="32">
+                        {% else %}
+                            <img class="activity-avatar activity-avatar-default" src="{% static 'img/default-avatar.svg' %}" alt="" width="32" height="32">
+                        {% endif %}
+                        <span class="activity-username">{{ activity.user.display_name }}</span>
+                    </div>
+                    <div class="activity-content">
+                        <p class="activity-action">{{ activity.action }}</p>
+                        <time class="activity-timestamp" datetime="{{ activity.timestamp|date:'c' }}">{{ activity.timestamp|date:"M d, Y H:i" }}</time>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <p>No activities found for this issue.</p>
+            </div>
+        {% endif %}
+    </div>
+</main>
+
+</body>
+</html>

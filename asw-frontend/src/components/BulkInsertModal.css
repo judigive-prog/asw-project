@@ -1,0 +1,167 @@
+.bulk-insert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px;
+  background: rgba(240, 245, 250, 0.88);
+  backdrop-filter: blur(2px);
+}
+
+.bulk-insert-modal {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px 22px;
+  box-shadow: var(--shadow-lg);
+  animation: bulk-insert-up 200ms ease;
+}
+
+@keyframes bulk-insert-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bulk-insert-close {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  padding: 4px;
+  border: none;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #47536a;
+  cursor: pointer;
+}
+
+.bulk-insert-close:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.bulk-insert-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bulk-insert-title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.bulk-insert-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bulk-insert-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bulk-insert-textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.bulk-insert-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+}
+
+.bulk-insert-textarea--error {
+  border-color: var(--danger);
+}
+
+.bulk-insert-count {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.bulk-insert-line-errors {
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  font-size: 12px;
+  color: var(--danger);
+  background: rgba(228, 93, 111, 0.08);
+  border: 1px solid rgba(228, 93, 111, 0.25);
+  border-radius: var(--radius-sm);
+}
+
+.bulk-insert-line-errors li + li {
+  margin-top: 6px;
+}
+
+.bulk-insert-form-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.bulk-insert-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bulk-insert-btn {
+  padding: 10px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.bulk-insert-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bulk-insert-btn-cancel {
+  background: #dfe4ee;
+  color: #556171;
+}
+
+.bulk-insert-btn-cancel:hover:not(:disabled) {
+  background: #d0d6e3;
+}
+
+.bulk-insert-btn-save {
+  background: var(--success, #5cb88a);
+  color: #fff;
+}
+
+.bulk-insert-btn-save:hover:not(:disabled) {
+  background: #4db585;
+}

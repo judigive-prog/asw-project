@@ -1,0 +1,123 @@
+.animated-list-container {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+
+.animated-list-scroll {
+  max-height: var(--animated-list-max-height, min(72vh, 640px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 12px 16px 4px;
+  outline: none;
+}
+
+.animated-list-scroll:focus-visible {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px rgba(var(--accent-rgb), 0.35);
+  border-radius: var(--radius-sm);
+}
+
+.animated-list-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.animated-list-scroll::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+  border-radius: 4px;
+}
+
+.animated-list-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+.animated-list-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.animated-list-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.animated-list-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.animated-list-item-motion {
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.animated-list-item-motion:last-child {
+  margin-bottom: 4px;
+}
+
+.animated-list-item {
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+  box-shadow: var(--shadow);
+}
+
+.animated-list-item:hover {
+  border-color: rgba(var(--accent-rgb), 0.28);
+  box-shadow: var(--shadow-md);
+}
+
+.animated-list-item-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.18);
+  background: var(--accent-soft);
+}
+
+.animated-list-item-text {
+  color: var(--text);
+  margin: 0;
+  padding: 16px;
+  font-weight: 500;
+}
+
+.animated-list-gradient {
+  position: absolute;
+  left: 0;
+  right: 8px;
+  height: 48px;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.animated-list-gradient-top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--bg-subtle), transparent);
+}
+
+.animated-list-gradient-bottom {
+  bottom: 0;
+  height: 72px;
+  background: linear-gradient(to top, var(--bg-subtle), transparent);
+}
+
+@media (max-width: 768px) {
+  .animated-list-scroll {
+    padding: 4px 0 12px;
+    overflow-x: hidden;
+  }
+
+  .animated-list-item-motion {
+    margin-bottom: 8px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .animated-list-item {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+}

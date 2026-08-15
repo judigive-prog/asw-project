@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django
+*.log
+staticfiles/
+media/
+
+# Entorn virtual
+venv/
+env/
+.venv/
+.env
+
+# VS Code
+.vscode/
+
+# Frontend React (asw-frontend/)
+asw-frontend/node_modules/
+asw-frontend/dist/
+asw-frontend/.env
+asw-frontend/.env.local

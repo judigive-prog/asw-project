@@ -1,0 +1,49 @@
+<details class="topbar-user-menu" data-topbar-user-menu>
+    <summary class="topbar-user-trigger" aria-haspopup="true" aria-controls="topbar-user-dropdown" aria-label="User menu">
+        {% if request.user.avatar %}
+        <img class="topbar-avatar-img" src="{{ request.user.avatar.url }}" alt="" width="36" height="36">
+        {% else %}
+        <span class="topbar-avatar-fallback" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+        {% endif %}
+        <svg class="topbar-user-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="topbar-user-dropdown" id="topbar-user-dropdown" role="menu">
+        <div class="topbar-dropdown-head" role="none">
+            <div class="topbar-dropdown-head-row">
+                <div class="topbar-dropdown-avatar-wrap">
+                    {% if request.user.avatar %}
+                    <img class="topbar-dropdown-avatar" src="{{ request.user.avatar.url }}" alt="" width="56" height="56">
+                    {% else %}
+                    <span class="topbar-dropdown-avatar-fallback" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+                    {% endif %}
+                </div>
+                <div class="topbar-dropdown-head-text">
+                    <strong class="topbar-dropdown-username">{{ request.user.username }}</strong>
+                    {% if request.user.email %}
+                    <span class="topbar-dropdown-email">{{ request.user.email }}</span>
+                    {% elif request.user.get_full_name %}
+                    <span class="topbar-dropdown-email">{{ request.user.get_full_name }}</span>
+                    {% else %}
+                    <span class="topbar-dropdown-email">@{{ request.user.username }}</span>
+                    {% endif %}
+                    <a href="{% url 'edit_profile' %}" class="topbar-dropdown-teal-link" role="menuitem">Edit profile</a>
+                </div>
+            </div>
+        </div>
+
+        <hr class="topbar-dropdown-rule" aria-hidden="true">
+
+        <div class="topbar-dropdown-nav" role="none">
+            <a href="{% url 'user_profile' request.user.id %}" class="topbar-dropdown-item" role="menuitem">View profile</a>
+            <a href="{% url 'issue_list' %}" class="topbar-dropdown-item" role="menuitem">Issues</a>
+            <a href="{% url 'add_issue' %}" class="topbar-dropdown-item" role="menuitem">New issue</a>
+            <a href="{% url 'settings' %}" class="topbar-dropdown-item" role="menuitem">Settings</a>
+        </div>
+
+        <hr class="topbar-dropdown-rule" aria-hidden="true">
+
+        <div class="topbar-dropdown-foot" role="none">
+            <a href="{% url 'logout' %}" class="topbar-dropdown-teal-link topbar-dropdown-logout" role="menuitem">Logout</a>
+        </div>
+    </div>
+</details>

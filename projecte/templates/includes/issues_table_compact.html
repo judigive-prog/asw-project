@@ -1,0 +1,162 @@
+{% comment %} Compact issues table for profile tabs {% endcomment %}
+{% if issues %}
+<div class="issues-table-wrap compact">
+<table class="issues-table issues-table-compact">
+    <thead>
+        <tr>
+            <th>
+                {% if table_type == 'watched' %}
+                    {% if order_by == 'type' %}
+                        <a href="?order_by_watched=-type#profile-panel-watched">Type ↓</a>
+                    {% elif order_by == '-type' %}
+                        <a href="?order_by_watched=type#profile-panel-watched">Type ↑</a>
+                    {% else %}
+                        <a href="?order_by_watched=type#profile-panel-watched">Type</a>
+                    {% endif %}
+                {% else %}
+                    {% if order_by == 'type' %}
+                        <a href="?order_by_assigned=-type">Type ↓</a>
+                    {% elif order_by == '-type' %}
+                        <a href="?order_by_assigned=type">Type ↑</a>
+                    {% else %}
+                        <a href="?order_by_assigned=type">Type</a>
+                    {% endif %}
+                {% endif %}
+            </th>
+            <th>
+                {% if table_type == 'watched' %}
+                    {% if order_by == 'severity' %}
+                        <a href="?order_by_watched=-severity#profile-panel-watched">Severity ↓</a>
+                    {% elif order_by == '-severity' %}
+                        <a href="?order_by_watched=severity#profile-panel-watched">Severity ↑</a>
+                    {% else %}
+                        <a href="?order_by_watched=severity#profile-panel-watched">Severity</a>
+                    {% endif %}
+                {% else %}
+                    {% if order_by == 'severity' %}
+                        <a href="?order_by_assigned=-severity">Severity ↓</a>
+                    {% elif order_by == '-severity' %}
+                        <a href="?order_by_assigned=severity">Severity ↑</a>
+                    {% else %}
+                        <a href="?order_by_assigned=severity">Severity</a>
+                    {% endif %}
+                {% endif %}
+            </th>
+            <th>
+                {% if table_type == 'watched' %}
+                    {% if order_by == 'priority' %}
+                        <a href="?order_by_watched=-priority#profile-panel-watched">Priority ↓</a>
+                    {% elif order_by == '-priority' %}
+                        <a href="?order_by_watched=priority#profile-panel-watched">Priority ↑</a>
+                    {% else %}
+                        <a href="?order_by_watched=priority#profile-panel-watched">Priority</a>
+                    {% endif %}
+                {% else %}
+                    {% if order_by == 'priority' %}
+                        <a href="?order_by_assigned=-priority">Priority ↓</a>
+                    {% elif order_by == '-priority' %}
+                        <a href="?order_by_assigned=priority">Priority ↑</a>
+                    {% else %}
+                        <a href="?order_by_assigned=priority">Priority</a>
+                    {% endif %}
+                {% endif %}
+            </th>
+            <th>
+                {% if table_type == 'watched' %}
+                    {% if order_by == 'id' %}
+                        <a href="?order_by_watched=-id#profile-panel-watched">Issue ↓</a>
+                    {% elif order_by == '-id' %}
+                        <a href="?order_by_watched=id#profile-panel-watched">Issue ↑</a>
+                    {% else %}
+                        <a href="?order_by_watched=id#profile-panel-watched">Issue</a>
+                    {% endif %}
+                {% else %}
+                    {% if order_by == 'id' %}
+                        <a href="?order_by_assigned=-id">Issue ↓</a>
+                    {% elif order_by == '-id' %}
+                        <a href="?order_by_assigned=id">Issue ↑</a>
+                    {% else %}
+                        <a href="?order_by_assigned=id">Issue</a>
+                    {% endif %}
+                {% endif %}
+            </th>
+            <th>
+                {% if table_type == 'watched' %}
+                    {% if order_by == 'status' %}
+                        <a href="?order_by_watched=-status#profile-panel-watched">Status ↓</a>
+                    {% elif order_by == '-status' %}
+                        <a href="?order_by_watched=status#profile-panel-watched">Status ↑</a>
+                    {% else %}
+                        <a href="?order_by_watched=status#profile-panel-watched">Status</a>
+                    {% endif %}
+                {% else %}
+                    {% if order_by == 'status' %}
+                        <a href="?order_by_assigned=-status">Status ↓</a>
+                    {% elif order_by == '-status' %}
+                        <a href="?order_by_assigned=status">Status ↑</a>
+                    {% else %}
+                        <a href="?order_by_assigned=status">Status</a>
+                    {% endif %}
+                {% endif %}
+            </th>
+            <th>
+                {% if table_type == 'watched' %}
+                    {% if order_by == 'created_at' %}
+                        <a href="?order_by_watched=-created_at#profile-panel-watched">Date ↓</a>
+                    {% elif order_by == '-created_at' %}
+                        <a href="?order_by_watched=created_at#profile-panel-watched">Date ↑</a>
+                    {% else %}
+                        <a href="?order_by_watched=created_at#profile-panel-watched">Date</a>
+                    {% endif %}
+                {% else %}
+                    {% if order_by == 'created_at' %}
+                        <a href="?order_by_assigned=-created_at">Date ↓</a>
+                    {% elif order_by == '-created_at' %}
+                        <a href="?order_by_assigned=created_at">Date ↑</a>
+                    {% else %}
+                        <a href="?order_by_assigned=created_at">Date</a>
+                    {% endif %}
+                {% endif %}
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for issue in issues %}
+        <tr>
+            <td>
+                {% if issue.type %}
+                    <span class="dot" style="background-color: {{ issue.type.color }};" title="{{ issue.type.name }}"></span>
+                {% else %}
+                    <span class="dot" style="background-color: #abb6c3;" title="No Type"></span>
+                {% endif %}
+            </td>
+            <td>
+                {% if issue.severity %}
+                    <span class="dot" style="background-color: {{ issue.severity.color }};" title="{{ issue.severity.name }}"></span>
+                {% else %}
+                    <span class="dot" style="background-color: #abb6c3;" title="No Severity"></span>
+                {% endif %}
+            </td>
+            <td>
+                {% if issue.priority %}
+                    <span class="dot" style="background-color: {{ issue.priority.color }};" title="{{ issue.priority.name }}"></span>
+                {% else %}
+                    <span class="dot" style="background-color: #abb6c3;" title="No Priority"></span>
+                {% endif %}
+            </td>
+            <td>
+                <span class="issue-ref">#{{ issue.id }}</span>
+                <a class="issue-subject issue-main" href="{% url 'issue_detail' issue.id %}">{{ issue.subject }}</a>
+            </td>
+            <td>
+                <span class="status-display">{{ issue.status.name|default:"No Status" }}</span>
+            </td>
+            <td class="issue-date">{{ issue.created_at|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<p class="profile-tab-placeholder">No issues to show.</p>
+{% endif %}

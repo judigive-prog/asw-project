@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile_user.display_name }} — Profile</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="taiga-list-body">
+
+<div class="taiga-shell">
+    <aside class="taiga-leftbar" aria-label="Primary navigation">
+        <a href="{% url 'issue_list' %}" class="taiga-leftbar-item" title="Issues" aria-label="Issues">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6h12M8 12h12M8 18h12"></path>
+                <circle cx="4" cy="6" r="1"></circle>
+                <circle cx="4" cy="12" r="1"></circle>
+                <circle cx="4" cy="18" r="1"></circle>
+            </svg>
+        </a>
+        <a href="{% url 'settings' %}" class="taiga-leftbar-item" title="Settings" aria-label="Settings">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V22a2 2 0 1 1-4 0v-.08a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H2a2 2 0 1 1 0-4h.08a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10.04 2.08V2a2 2 0 1 1 4 0v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.03H22a2 2 0 1 1 0 4h-.08A1.7 1.7 0 0 0 20.36 15z"></path>
+            </svg>
+        </a>
+        <a href="{% url 'user_profile' request.user.id %}" class="taiga-leftbar-item taiga-leftbar-item-active" title="Profile" aria-label="Profile">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c1.6-3.6 4.2-5.3 8-5.3s6.4 1.7 8 5.3"></path>
+            </svg>
+        </a>
+    </aside>
+
+    <div class="taiga-shell-main">
+        <div class="topbar topbar-list">
+            <a href="{% url 'issue_list' %}" class="topbar-project-link">
+                <span class="topbar-project-text">asw2526q2-it222</span>
+            </a>
+            <div class="topbar-right-group">
+                {% include 'includes/topbar_user_menu.html' %}
+            </div>
+        </div>
+
+<main class="profile-page">
+    <div class="profile-layout">
+        <aside class="profile-sidebar">
+            <div class="profile-avatar-wrap">
+                {% if profile_user.avatar %}
+                    <img class="profile-avatar-img" src="{{ profile_user.avatar.url }}" alt="">
+                {% else %}
+                    <div class="profile-avatar-placeholder" aria-hidden="true">{{ profile_user.username|first|upper }}</div>
+                {% endif %}
+            </div>
+            <h1 class="profile-display-name">{{ profile_user.display_name }}</h1>
+            <p class="profile-username">@{{ profile_user.username }}</p>
+            {% if is_own_profile %}
+            <div class="profile-api-key-block">
+                <p><strong>API Key:</strong> <code style="word-break: break-all;">{{ request.user.api_key }}</code></p>
+                <button
+                    type="button"
+                    class="profile-api-key-copy-btn"
+                    data-api-key="{{ request.user.api_key }}"
+                    aria-label="Copy API key"
+                >
+                    Copy API key
+                </button>
+            </div>
+            {% endif %}
+
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <span class="profile-stat-value">{{ open_assigned_count }}</span>
+                    <span class="profile-stat-label">Open Assigned Issues</span>
+                </div>
+                <div class="profile-stat">
+                    <span class="profile-stat-value">{{ watched_count }}</span>
+                    <span class="profile-stat-label">Watched Issues</span>
+                </div>
+                <div class="profile-stat">
+                    <span class="profile-stat-value">{{ comments_count }}</span>
+                    <span class="profile-stat-label">Comments</span>
+                </div>
+            </div>
+
+
+            <div class="profile-bio-block">
+                <div class="profile-bio-inner">
+                    <p class="profile-bio-text">{% if profile_user.bio %}{{ profile_user.bio|linebreaksbr }}{% else %}<span class="profile-bio-empty">No bio yet.</span>{% endif %}</p>
+                </div>
+            </div>
+
+            {% if is_own_profile %}
+                <a href="{% url 'edit_profile' %}" class="btn-edit-bio">EDIT BIO</a>
+            {% endif %}
+        </aside>
+
+        <section class="profile-main" data-profile-tabs>
+            <nav class="profile-tabs" role="tablist" aria-label="Profile activity">
+                <a href="{% url 'user_profile' profile_user.id %}?tab=assigned" class="profile-tab {% if active_profile_tab == 'assigned' %}profile-tab-active{% endif %}" role="tab" aria-selected="{% if active_profile_tab == 'assigned' %}true{% else %}false{% endif %}" aria-controls="profile-panel-assigned" id="profile-tab-assigned" data-profile-tab="assigned">
+                    <svg class="profile-tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                    Open Assigned Issues
+                </a>
+                {% if is_own_profile %}
+                <a href="{% url 'user_profile' profile_user.id %}?tab=watched" class="profile-tab {% if active_profile_tab == 'watched' %}profile-tab-active{% endif %}" role="tab" aria-selected="{% if active_profile_tab == 'watched' %}true{% else %}false{% endif %}" aria-controls="profile-panel-watched" id="profile-tab-watched" data-profile-tab="watched">
+                    <svg class="profile-tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    Watched Issues
+                </a>
+                {% endif %}
+                <a href="{% url 'user_profile' profile_user.id %}?tab=comments" class="profile-tab {% if active_profile_tab == 'comments' %}profile-tab-active{% endif %}" role="tab" aria-selected="{% if active_profile_tab == 'comments' %}true{% else %}false{% endif %}" aria-controls="profile-panel-comments" id="profile-tab-comments" data-profile-tab="comments">
+                    <svg class="profile-tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9.5h8M8 13h5"/></svg>
+                    Comments
+                </a>
+            </nav>
+            <div class="profile-tab-panel">
+                {% if active_profile_tab == 'assigned' %}
+                <div id="profile-panel-assigned" class="profile-tab-panel-content is-active" role="tabpanel" aria-labelledby="profile-tab-assigned" data-profile-panel="assigned">
+                    {% include 'includes/issues_table_compact.html' with issues=open_assigned_issues order_by=order_by_assigned table_type='assigned' %}
+                </div>
+                {% elif active_profile_tab == 'watched' and is_own_profile %}
+                {% if is_own_profile %}
+                <div id="profile-panel-watched" class="profile-tab-panel-content is-active" role="tabpanel" aria-labelledby="profile-tab-watched" data-profile-panel="watched">
+                    {% include 'includes/issues_table_compact.html' with issues=watched_issues order_by=order_by_watched table_type='watched' %}
+                </div>
+                {% endif %}
+                {% else %}
+                <div id="profile-panel-comments" class="profile-tab-panel-content is-active" role="tabpanel" aria-labelledby="profile-tab-comments" data-profile-panel="comments">
+                    {% if profile_comments %}
+                        <ul class="profile-comments-list">
+                            {% for comment in profile_comments %}
+                                <li class="profile-comment-item">
+                                    <a href="{% url 'issue_detail' comment.issue.id %}#comment-{{ comment.id }}" class="profile-comment-issue-link">
+                                        #{{ comment.issue.id }} {{ comment.issue.subject }}
+                                    </a>
+                                    <p class="profile-comment-text">{{ comment.content|truncatechars:180 }}</p>
+                                    <small class="profile-comment-date">{{ comment.created_at|date:"d M Y H:i" }}</small>
+
+                                    {% if is_own_profile %}
+                                        <div class="profile-comment-actions">
+                                            <details>
+                                                <summary>Edit</summary>
+                                                <form method="post" action="{% url 'edit_comment' comment.issue.id comment.id %}">
+                                                    {% csrf_token %}
+                                                    <textarea name="content" rows="2" class="taiga-comment-input">{{ comment.content }}</textarea>
+                                                    <button type="submit" class="btn-create">Save</button>
+                                                </form>
+                                            </details>
+                                            <a href="{% url 'delete_comment' comment.issue.id comment.id %}" class="btn-delete-comment">Delete</a>
+                                        </div>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="profile-tab-placeholder">No comments yet.</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</main>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const btn = document.querySelector('.profile-api-key-copy-btn');
+        if (!btn) return;
+
+        btn.addEventListener('click', async function () {
+            const apiKey = this.dataset.apiKey || '';
+            if (!apiKey) return;
+
+            try {
+                await navigator.clipboard.writeText(apiKey);
+                const previousText = this.textContent;
+                this.textContent = 'Copied!';
+                setTimeout(() => {
+                    this.textContent = previousText;
+                }, 1200);
+            } catch (error) {
+                this.textContent = 'Copy failed';
+                setTimeout(() => {
+                    this.textContent = 'Copy API key';
+                }, 1200);
+            }
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+.user-avatar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.user-avatar--compact {
+  gap: 8px;
+}
+
+.user-avatar--link:hover .user-avatar-name {
+  color: var(--accent);
+}
+
+.user-avatar-img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #e8ecf4;
+}
+
+.user-avatar-img--square {
+  border-radius: 4px;
+}
+
+.user-avatar-fallback {
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #eef2f7, #e2e8f0);
+  color: #4a5568;
+  border: 1px solid #cbd5e1;
+}
+
+.user-avatar-fallback--empty {
+  color: #94a3b8;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.user-avatar-fallback--square {
+  border-radius: 4px;
+}
+
+.user-avatar-name {
+  font-size: 13px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.user-avatar--compact .user-avatar-name {
+  font-size: 11px;
+  max-width: 100px;
+}
+
+.user-avatar--list-assign {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.user-avatar--compact.user-avatar--list-assign .user-avatar-name {
+  flex: 1 1 90px;
+  min-width: 90px;
+  max-width: 120px;
+}

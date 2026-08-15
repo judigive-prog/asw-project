@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Settings</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="settings-page-body">
+
+<div class="topbar topbar-list">
+    <a href="{% url 'issue_list' %}" class="topbar-project-link">
+        <span class="topbar-project-text">asw2526q2-it222</span>
+    </a>
+    <div class="topbar-right-group">
+        {% include 'includes/topbar_user_menu.html' %}
+    </div>
+</div>
+
+<main class="settings-page">
+    <h1 class="settings-page-title">User Settings</h1>
+
+    <form method="post" enctype="multipart/form-data" class="settings-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <ul class="form-errors settings-form-errors">
+                {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="settings-layout">
+            <aside class="settings-photo-col">
+                <div class="settings-avatar-ring">
+                    <img
+                        src="{% if request.user.avatar %}{{ request.user.avatar.url }}{% else %}{% static 'img/default-avatar.svg' %}{% endif %}"
+                        alt=""
+                        class="settings-avatar-preview"
+                        id="settings-avatar-preview-img"
+                        data-default-src="{% if request.user.avatar %}{{ request.user.avatar.url }}{% else %}{% static 'img/default-avatar.svg' %}{% endif %}"
+                        width="140"
+                        height="140"
+                    >
+                </div>
+
+                {{ form.avatar }}
+                <label for="{{ form.avatar.id_for_label }}" class="settings-btn-change-photo">CHANGE PHOTO</label>
+                {% if form.avatar.errors %}<p class="field-error">{{ form.avatar.errors.0 }}</p>{% endif %}
+            </aside>
+
+            <div class="settings-fields-col">
+                <div class="settings-field">
+                    <label class="settings-field-label" for="{{ form.bio.id_for_label }}">Bio <span class="settings-field-hint">(max. 210 chars)</span></label>
+                    {{ form.bio }}
+                    {% if form.bio.errors %}<p class="field-error">{{ form.bio.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="settings-actions">
+                    <button type="submit" class="settings-btn-save">Save</button>
+                    <a href="{% url 'user_profile' request.user.id %}" class="settings-link-cancel">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<script>
+    (function () {
+        const avatarInput = document.getElementById('{{ form.avatar.id_for_label }}');
+        const avatarPreview = document.getElementById('settings-avatar-preview-img');
+        const cancelLink = document.querySelector('.settings-link-cancel');
+
+        if (!avatarInput || !avatarPreview) {
+            return;
+        }
+
+        const defaultSrc = avatarPreview.dataset.defaultSrc || avatarPreview.src;
+        let objectUrl = null;
+
+        function resetPreview() {
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+                objectUrl = null;
+            }
+            avatarPreview.src = defaultSrc;
+        }
+
+        avatarInput.addEventListener('change', () => {
+            const file = avatarInput.files && avatarInput.files[0];
+
+            if (!file) {
+                resetPreview();
+                return;
+            }
+
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+
+            objectUrl = URL.createObjectURL(file);
+            avatarPreview.src = objectUrl;
+        });
+
+        if (cancelLink) {
+            cancelLink.addEventListener('click', () => {
+                resetPreview();
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>

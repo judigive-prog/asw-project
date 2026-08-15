@@ -1,0 +1,126 @@
+.issue-assign-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 25, 36, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.issue-assign-panel {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: min(80vh, 520px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  animation: issue-assign-panel-up 200ms ease;
+}
+
+@keyframes issue-assign-panel-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.issue-assign-panel-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 1;
+  padding: 4px;
+  border: none;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--light);
+  cursor: pointer;
+}
+
+.issue-assign-panel-close:hover {
+  color: var(--text);
+}
+
+.issue-assign-panel-title {
+  margin: 0;
+  padding: 22px 24px 14px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.issue-assign-panel-list {
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.issue-assign-panel-option {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background var(--anim);
+}
+
+.issue-assign-panel-option:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.issue-assign-panel-option--active {
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.issue-assign-panel-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.issue-assign-panel-option .user-avatar {
+  gap: 14px;
+}
+
+.issue-assign-panel-option .user-avatar {
+  width: 100%;
+}
+
+.issue-assign-panel-option .user-avatar-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2f3a45;
+}
+
+.issue-assign-panel-unassigned {
+  font-size: 16px;
+  font-weight: 600;
+  color: #5f6d83;
+}
+
+.issue-assign-panel-empty {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}

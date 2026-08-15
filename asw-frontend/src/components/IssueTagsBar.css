@@ -1,0 +1,210 @@
+.issue-tags-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 14px;
+  margin-bottom: 20px;
+}
+
+.issue-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.issue-tag-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.issue-tag-chip-remove:hover:not(:disabled) {
+  color: #fff;
+}
+
+.issue-tag-chip-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.issue-tag-add-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--anim), background var(--anim);
+}
+
+.issue-tag-add-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.issue-tag-add-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.issue-tag-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: min(280px, 100%);
+  flex: 1 1 220px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.issue-tag-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.issue-tag-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+}
+
+.issue-tag-suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.issue-tag-suggestion {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.issue-tag-suggestion:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.issue-tag-suggestion-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.issue-tag-color-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.issue-tag-color-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.issue-tag-color-row .catalog-color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.issue-tag-color-row .catalog-color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  display: inline-flex;
+}
+
+.issue-tag-color-row .catalog-color-swatch input {
+  display: none;
+}
+
+.issue-tag-color-row .catalog-color-swatch:has(input:checked) {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--accent);
+}
+
+.issue-tag-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.issue-tag-save-btn,
+.issue-tag-cancel-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: none;
+}
+
+.issue-tag-save-btn {
+  background: var(--teal);
+  color: #fff;
+}
+
+.issue-tag-save-btn:hover:not(:disabled) {
+  background: var(--teal-dark);
+}
+
+.issue-tag-save-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.issue-tag-cancel-btn {
+  background: #eef1f6;
+  color: var(--text-secondary);
+}
+
+.issue-tag-cancel-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}

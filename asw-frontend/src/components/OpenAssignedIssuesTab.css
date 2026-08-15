@@ -1,0 +1,242 @@
+/* Open Assigned Issues Tab */
+.open-assigned-issues-panel {
+  width: 100%;
+  padding: 20px 0;
+}
+
+.assigned-issues-status,
+.assigned-issues-error {
+  padding: 20px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.assigned-issues-error {
+  color: #d32f2f;
+  background-color: rgba(211, 47, 47, 0.05);
+  border: 1px solid rgba(211, 47, 47, 0.1);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.assigned-issues-status {
+  color: #666;
+}
+
+/* Container */
+.assigned-issues-container {
+  width: 100%;
+}
+
+/* Sort chips for mobile */
+.assigned-issues-sort-chips {
+  display: flex;
+  gap: 8px;
+  padding: 16px 0;
+  flex-wrap: wrap;
+}
+
+.assigned-issues-sort-chip {
+  padding: 6px 12px;
+  background-color: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+  color: #333;
+}
+
+.assigned-issues-sort-chip:hover {
+  background-color: #eeeeee;
+  border-color: #d0d0d0;
+}
+
+.assigned-issues-sort-chip-active {
+  background-color: #1976d2;
+  color: white;
+  border-color: #1565c0;
+}
+
+/* Sort grid (desktop) */
+.assigned-issues-sort-grid-wrap {
+  display: none;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.assigned-issues-sort-head {
+  display: grid;
+  grid-template-columns: 60px 60px 1fr 80px 100px;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e0e0e0;
+  font-weight: 600;
+  font-size: 13px;
+  color: #666;
+  background-color: #fafafa;
+}
+
+.assigned-issues-sort-cell {
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+}
+
+.assigned-issues-sort-cell--dot {
+  justify-content: center;
+}
+
+.assigned-issues-sort-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+  font-weight: 600;
+  color: #666;
+  font-size: 13px;
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.assigned-issues-sort-btn:hover {
+  color: #333;
+}
+
+.assigned-issues-sort-btn-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Issues list */
+.assigned-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: white;
+}
+
+.assigned-issue-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  background-color: white;
+}
+
+.assigned-issue-row:hover {
+  background-color: #f9f9f9;
+}
+
+.assigned-issue-row:last-child {
+  border-bottom: none;
+}
+
+.assigned-issue-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.assigned-issue-dot-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.color-bg-gray {
+  background-color: #ccc !important;
+}
+
+.assigned-issue-id {
+  font-weight: 600;
+  color: #1976d2;
+  font-size: 13px;
+  min-width: 50px;
+}
+
+.assigned-issue-subject {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.assigned-issue-subject a {
+  color: #333;
+  text-decoration: none;
+  font-size: 14px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assigned-issue-subject a:hover {
+  color: #1976d2;
+  text-decoration: underline;
+}
+
+.assigned-issue-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-pill {
+  display: inline-flex;
+  padding: 4px 8px;
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  white-space: nowrap;
+}
+
+.assigned-issue-date {
+  font-size: 12px;
+  color: #999;
+  min-width: 80px;
+  text-align: right;
+}
+
+/* Desktop layout */
+@media (min-width: 768px) {
+  .assigned-issues-sort-chips {
+    display: none;
+  }
+
+  .assigned-issues-sort-grid-wrap {
+    display: block;
+  }
+
+  .assigned-issue-row {
+    grid-template-columns: 60px 60px 1fr 80px 100px;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .assigned-issue-subject {
+    grid-column: 3;
+  }
+
+  .assigned-issue-id {
+    grid-column: 3;
+  }
+}

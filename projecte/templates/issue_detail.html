@@ -1,0 +1,537 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue #{{ issue.id }}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2.1">
+</head>
+<body class="taiga-list-body">
+
+<div class="taiga-shell">
+    <aside class="taiga-leftbar" aria-label="Primary navigation">
+        <a href="{% url 'issue_list' %}" class="taiga-leftbar-item taiga-leftbar-item-active" title="Issues" aria-label="Issues">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6h12M8 12h12M8 18h12"></path>
+                <circle cx="4" cy="6" r="1"></circle>
+                <circle cx="4" cy="12" r="1"></circle>
+                <circle cx="4" cy="18" r="1"></circle>
+            </svg>
+        </a>
+        <a href="{% url 'settings' %}" class="taiga-leftbar-item" title="Settings" aria-label="Settings">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V22a2 2 0 1 1-4 0v-.08a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H2a2 2 0 1 1 0-4h.08a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10.04 2.08V2a2 2 0 1 1 4 0v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.03H22a2 2 0 1 1 0 4h-.08A1.7 1.7 0 0 0 20.36 15z"></path>
+            </svg>
+        </a>
+        <a href="{% url 'user_profile' request.user.id %}" class="taiga-leftbar-item" title="Profile" aria-label="Profile">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c1.6-3.6 4.2-5.3 8-5.3s6.4 1.7 8 5.3"></path>
+            </svg>
+        </a>
+    </aside>
+
+    <div class="taiga-shell-main">
+        <div class="topbar topbar-list">
+            <a href="{% url 'issue_list' %}" class="topbar-project-link">
+                <span class="topbar-project-text">asw2526q2-it222</span>
+            </a>
+            <div class="topbar-right-group">
+                {% include 'includes/topbar_user_menu.html' %}
+            </div>
+        </div>
+
+{% if messages %}
+<div class="flash-messages" aria-live="polite">
+    {% for message in messages %}
+        <div class="flash-message {% if message.tags %}flash-{{ message.tags }}{% endif %}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="taiga-issue-page">
+    <section class="taiga-issue-main">
+        <header class="taiga-issue-head">
+            {% if edit_subject and request.user.id == issue.created_by_id %}
+                <form method="post" action="{% url 'edit_issue' issue.id %}" class="taiga-inline-edit-form">
+                    {% csrf_token %}
+                    <input type="text" name="subject" value="{{ issue.subject }}" class="taiga-inline-input" style="flex: 1; font-size: 35px; font-weight: 600;" required>
+                    <button type="submit" class="taiga-save-inline-btn">&#10003;</button>
+                    <a href="{% url 'issue_detail' issue.id %}" class="taiga-cancel-inline-btn">&#10006;</a>
+                </form>
+            {% else %}
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <h1><span class="taiga-issue-ref">#{{ issue.id }}</span> {{ issue.subject }}</h1>
+                    {% if request.user.id == issue.created_by_id %}
+                        <a href="{% url 'issue_detail' issue.id %}?edit_subject=1" class="taiga-edit-link" title="Edit subject">&#9998;</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <p class="taiga-issue-kind">Issue</p>
+
+            <div class="taiga-tags-container">
+                {% for tag in issue.tags.all %}
+                    <div class="taiga-tag" style="background-color: {{ tag.color }};">
+                        <span>{{ tag.name }}</span>
+                        <a href="{% url 'remove_tag_from_issue' issue.id tag.id %}" class="taiga-tag-remove-btn" aria-label="Remove tag">&#215;</a>
+                    </div>
+                {% endfor %}
+
+                <div class="taiga-tag-form-inline is-active">
+                    <form method="POST" action="{% url 'add_tag_to_issue' issue.id %}" id="real-tag-form" class="taiga-tag-form-static">
+                        {% csrf_token %}
+                        <input type="text" name="tag_name" class="taiga-tag-input" placeholder="Tag name..." autocomplete="off" style="min-height: auto;">
+                        <select name="tag_color" class="priority-select">
+                            {% for val, label in COLOR_CHOICES %}
+                            <option value="{{ val }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="taiga-tag-save-btn">Add tag</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <section class="taiga-block taiga-description-block">
+            {% if edit_description and request.user.id == issue.created_by_id %}
+                <form method="post" action="{% url 'edit_issue' issue.id %}" class="taiga-inline-edit-form">
+                    {% csrf_token %}
+                    <textarea name="description" class="taiga-inline-textarea" style="width: 100%; min-height: 120px; font-size: 22px; margin-bottom: 8px;">{{ issue.description }}</textarea>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                        <button type="submit" class="taiga-save-inline-btn">&#10003; Save</button>
+                        <a href="{% url 'issue_detail' issue.id %}" class="taiga-cancel-inline-btn">&#10006; Cancel</a>
+                    </div>
+                </form>
+            {% else %}
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <p class="taiga-description-text">{{ issue.description|linebreaksbr }}</p>
+                    {% if request.user.id == issue.created_by_id %}
+                        <a href="{% url 'issue_detail' issue.id %}?edit_description=1" class="taiga-edit-link" title="Edit description">&#9998;</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="taiga-block taiga-attachments-block" id="attachments-section">
+            <div class="taiga-block-title-row">
+                <h2>{{ attachments|length }} Attachments</h2>
+                {% if request.user.id == issue.created_by_id %}
+                <form method="post" action="{% url 'add_attachment' issue.id %}" enctype="multipart/form-data" class="taiga-attachment-upload-form">
+                    {% csrf_token %}
+                    {{ attachment_form.file }}
+                    <label for="{{ attachment_form.file.id_for_label }}" class="taiga-attachment-pick">+</label>
+                </form>
+                {% endif %}
+            </div>
+            <ul class="taiga-attachments-list">
+                {% for attachment in attachments %}
+                    <li class="taiga-attachment-item">
+                        {% if attachment.file_exists and attachment.file_url %}
+                            <a href="{{ attachment.file_url }}" class="taiga-attachment-link" target="_blank" rel="noopener noreferrer">
+                                {{ attachment.display_name }}
+                            </a>
+                            <span class="taiga-attachment-meta">{{ attachment.file_size|filesizeformat }} - {{ attachment.uploaded_by.display_name }} - {{ attachment.created_at|date:"d M Y H:i" }}</span>
+                        {% else %}
+                            <span class="taiga-attachment-link taiga-attachment-missing">{{ attachment.display_name }}</span>
+                            <span class="taiga-attachment-meta">Missing file in storage - {{ attachment.uploaded_by.display_name }} - {{ attachment.created_at|date:"d M Y H:i" }}</span>
+                        {% endif %}
+                        {% if request.user.id == issue.created_by_id %}
+                            <a href="{% url 'delete_attachment' issue.id attachment.id %}" class="btn-delete-comment taiga-attachment-delete-form">DELETE</a>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="taiga-attachment-empty">No attachments yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section class="taiga-block taiga-comments-block">
+            <div class="taiga-tabs">
+                <a href="{% url 'issue_detail' issue.id %}?tab=comments" class="taiga-tab-btn {% if active_tab != 'activities' %}active{% endif %}">Comments</a>
+                <a href="{% url 'issue_detail' issue.id %}?tab=activities" class="taiga-tab-btn {% if active_tab == 'activities' %}active{% endif %}">Activities</a>
+            </div>
+            {% if active_tab != 'activities' %}
+            <div id="comments-tab" class="taiga-tab-content">
+                <div class="taiga-block-title-row taiga-comments-title">
+                    <h2>{{ comments|length }} Comments</h2>
+                </div>
+
+                <form method="post" action="{% url 'add_comment' issue.id %}" class="taiga-comment-form">
+                    {% csrf_token %}
+                    {{ comment_form.content }}
+                    <button type="submit" class="btn-create">ADD COMMENT</button>
+                </form>
+
+                {% if comments %}
+                    <ul class="issue-comments-list">
+                        {% for comment in comments %}
+                            <li id="comment-{{ comment.id }}" class="issue-comment-item">
+                                <div class="issue-comment-head">
+                                    <div class="issue-comment-user">
+                                        {% if comment.user.avatar %}
+                                            <img class="activity-avatar" src="{{ comment.user.avatar.url }}" alt="" width="28" height="28">
+                                        {% else %}
+                                            <img class="activity-avatar activity-avatar-default" src="{% static 'img/default-avatar.svg' %}" alt="" width="28" height="28">
+                                        {% endif %}
+                                        <strong>{{ comment.user.display_name }}</strong>
+                                    </div>
+                                    <small>{{ comment.created_at|date:"d M Y H:i" }}</small>
+                                </div>
+
+                                <p class="issue-comment-content">{{ comment.content|linebreaksbr }}</p>
+
+                                {% if request.user.id == comment.user.id %}
+                                    <details class="issue-comment-edit">
+                                        <summary>Edit</summary>
+                                        <form method="post" action="{% url 'edit_comment' issue.id comment.id %}">
+                                            {% csrf_token %}
+                                            <textarea name="content" rows="3" class="taiga-comment-input">{{ comment.content }}</textarea>
+                                            <button type="submit" class="btn-create">SAVE</button>
+                                        </form>
+                                    </details>
+
+                                    <a href="{% url 'delete_comment' issue.id comment.id %}" class="btn-delete-comment issue-comment-delete-form">DELETE</a>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No comments yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div id="activities-tab" class="taiga-tab-content">
+                {% if activities %}
+                    <ul class="activities-list">
+                        {% for activity in activities %}
+                        <li class="activity-item">
+                            <div class="activity-user">
+                                {% if activity.user.avatar %}
+                                    <img class="activity-avatar" src="{{ activity.user.avatar.url }}" alt="" width="32" height="32">
+                                {% else %}
+                                    <img class="activity-avatar activity-avatar-default" src="{% static 'img/default-avatar.svg' %}" alt="" width="32" height="32">
+                                {% endif %}
+                                <span class="activity-username">{{ activity.user.display_name }}</span>
+                            </div>
+                            <div class="activity-content">
+                                <p class="activity-action">{{ activity.action }}</p>
+                                <time class="activity-timestamp" datetime="{{ activity.timestamp|date:'c' }}">{{ activity.timestamp|date:"M d, Y H:i" }}</time>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No activities found for this issue.</p>
+                    </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+
+        <a class="btn-back taiga-back-btn" href="{% url 'issue_list' %}">Back to issues</a>
+    </section>
+
+    <aside class="taiga-issue-sidebar">
+        <div class="taiga-status-head">
+            {% if issue.status and issue.status.is_closed %}
+                <span class="taiga-status-label">Closed</span>
+            {% else %}
+                <span class="taiga-status-label">Open</span>
+            {% endif %}
+            <details class="taiga-meta-picker taiga-meta-picker-status" {% if issue.status %}style="--status-pill-bg: {{ issue.status.color }}; --status-pill-border: {{ issue.status.color }}; --status-pill-bg-hover: {{ issue.status.color }}; --status-pill-border-hover: {{ issue.status.color }};"{% endif %}>
+                <summary class="taiga-meta-picker-current">{{ issue.status.name|default:"None" }}</summary>
+                <div class="taiga-meta-picker-menu">
+                    <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                        {% csrf_token %}
+                        <button type="submit" name="status" value="" class="taiga-meta-picker-option {% if not issue.status %}active{% endif %}">None</button>
+                    </form>
+                    {% for s in all_statuses %}
+                    <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                        {% csrf_token %}
+                        <button type="submit" name="status" value="{{ s.id }}" class="taiga-meta-picker-option {% if issue.status and issue.status.id == s.id %}active{% endif %}">{{ s.name }}</button>
+                    </form>
+                    {% endfor %}
+                </div>
+            </details>
+        </div>
+
+        <div class="taiga-meta-list">
+            <div class="taiga-meta-row">
+                <span>type</span>
+                <div class="taiga-meta-val-container">
+                    <details class="taiga-meta-picker">
+                        <summary class="taiga-meta-picker-current">{% if issue.type %}<span class="taiga-meta-color-dot" style="background-color: {{ issue.type.color }};"></span>{{ issue.type.name }}{% else %}None{% endif %}</summary>
+                        <div class="taiga-meta-picker-menu">
+                            <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                                {% csrf_token %}
+                                <button type="submit" name="type" value="" class="taiga-meta-picker-option {% if not issue.type %}active{% endif %}">None</button>
+                            </form>
+                            {% for t in all_types %}
+                            <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                                {% csrf_token %}
+                                <button type="submit" name="type" value="{{ t.id }}" class="taiga-meta-picker-option {% if issue.type and issue.type.id == t.id %}active{% endif %}"><span class="taiga-meta-color-dot" style="background-color: {{ t.color }};"></span>{{ t.name }}</button>
+                            </form>
+                            {% endfor %}
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="taiga-meta-row">
+                <span>severity</span>
+                <div class="taiga-meta-val-container">
+                    <details class="taiga-meta-picker">
+                        <summary class="taiga-meta-picker-current">{% if issue.severity %}<span class="taiga-meta-color-dot" style="background-color: {{ issue.severity.color }};"></span>{{ issue.severity.name }}{% else %}None{% endif %}</summary>
+                        <div class="taiga-meta-picker-menu">
+                            <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                                {% csrf_token %}
+                                <button type="submit" name="severity" value="" class="taiga-meta-picker-option {% if not issue.severity %}active{% endif %}">None</button>
+                            </form>
+                            {% for s in all_severities %}
+                            <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                                {% csrf_token %}
+                                <button type="submit" name="severity" value="{{ s.id }}" class="taiga-meta-picker-option {% if issue.severity and issue.severity.id == s.id %}active{% endif %}"><span class="taiga-meta-color-dot" style="background-color: {{ s.color }};"></span>{{ s.name }}</button>
+                            </form>
+                            {% endfor %}
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="taiga-meta-row">
+                <span>priority</span>
+                <div class="taiga-meta-val-container">
+                    <details class="taiga-meta-picker">
+                        <summary class="taiga-meta-picker-current">{% if issue.priority %}<span class="taiga-meta-color-dot" style="background-color: {{ issue.priority.color }};"></span>{{ issue.priority.name }}{% else %}None{% endif %}</summary>
+                        <div class="taiga-meta-picker-menu">
+                            <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                                {% csrf_token %}
+                                <button type="submit" name="priority" value="" class="taiga-meta-picker-option {% if not issue.priority %}active{% endif %}">None</button>
+                            </form>
+                            {% for p in all_priorities %}
+                            <form method="POST" action="{% url 'edit_issue' issue.id %}" class="taiga-meta-picker-form">
+                                {% csrf_token %}
+                                <button type="submit" name="priority" value="{{ p.id }}" class="taiga-meta-picker-option {% if issue.priority and issue.priority.id == p.id %}active{% endif %}"><span class="taiga-meta-color-dot" style="background-color: {{ p.color }};"></span>{{ p.name }}</button>
+                            </form>
+                            {% endfor %}
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <div class="taiga-side-card">
+            <h3>Assigned to</h3>
+            <div class="taiga-watchers-list">
+                {% if issue.assigned_to %}
+                    <div class="taiga-watcher-item">
+                        <a href="{% url 'user_profile' issue.assigned_to.id %}" class="taiga-watcher-user" style="gap: 14px;">
+                            {% if issue.assigned_to.avatar %}
+                                <img class="taiga-watcher-avatar" src="{{ issue.assigned_to.avatar.url }}" alt="" width="40" height="40" style="width: 40px; height: 40px; border-radius: 4px;">
+                            {% else %}
+                                <img class="taiga-watcher-avatar" src="{% static 'img/default-avatar.svg' %}" alt="" width="40" height="40" style="width: 40px; height: 40px; border-radius: 4px;">
+                            {% endif %}
+                            <span class="taiga-watcher-name" style="font-size: 18px; font-weight: 600; color: #2f3a45;">{{ issue.assigned_to.display_name|default:issue.assigned_to }}</span>
+                        </a>
+                        <form method="post" action="{% url 'assign_issue' issue.id %}" class="taiga-remove-watcher-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="assigned_to" value="">
+                            <button type="submit" class="taiga-remove-watcher-btn" title="Remove assigned">×</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="taiga-watcher-item taiga-watcher-empty">Unassigned</div>
+                {% endif %}
+            </div>
+            <div class="taiga-side-actions">
+                <a href="{% url 'issue_detail' issue.id %}?add_assigned=1">+ Add assigned</a>
+                <form method="POST" action="{%url 'assign_issue_to_me' issue.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Assign to me</button>
+                </form>
+            </div>
+
+            {% if saved_success %}
+            <div id="assign-success-msg" style="color: #6ec9a4; font-size: 11px; margin-top: 5px; font-weight: 600;">
+                User has been assigned
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="taiga-side-card">
+            <h3>Watchers</h3>
+            <div class="taiga-watchers-list">
+                {% for watcher in issue.watchers.all %}
+                    <div class="taiga-watcher-item">
+                        <a href="{% url 'user_profile' watcher.id %}" class="taiga-watcher-user" style="gap: 14px;">
+                            {% if watcher.avatar %}
+                                <img class="taiga-watcher-avatar" src="{{ watcher.avatar.url }}" alt="" width="40" height="40" style="width: 40px; height: 40px; border-radius: 4px;">
+                            {% else %}
+                                <img class="taiga-watcher-avatar" src="{% static 'img/default-avatar.svg' %}" alt="" width="40" height="40" style="width: 40px; height: 40px; border-radius: 4px;">
+                            {% endif %}
+                            <span class="taiga-watcher-name" style="font-size: 18px; font-weight: 600; color: #2f3a45;">{{ watcher.display_name }}</span>
+                        </a>
+                        <a href="{% url 'remove_watcher' issue.id watcher.id %}" class="taiga-remove-watcher-btn" title="Remove watcher">&#215;</a>
+                    </div>
+                {% empty %}
+                    <div class="taiga-watcher-item taiga-watcher-empty">No watchers yet</div>
+                {% endfor %}
+            </div>
+            <div class="taiga-side-actions">
+                <a href="{% url 'issue_detail' issue.id %}?add_watchers=1">+ Add watchers</a>
+                {% if is_current_user_watching %}
+                    <form method="post" action="{% url 'unwatch_issue' issue.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Unwatch</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{% url 'watch_issue' issue.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Watch</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="taiga-side-tools">
+            {% with config=issue.get_due_date_config %}
+            <a
+                href="{% url 'issue_detail' issue.id %}?set_deadline=1"
+                class="taiga-deadline-trigger {% if issue.due_date %}taiga-deadline-has-value{% endif %}"
+                title="Deadline"
+                style="{% if config %}background-color: {{ config.color }}; border-color: {{ config.color }}; color: white;{% endif %}"
+            >&#9716;</a>
+            {% endwith %}
+            {% if request.user.id == issue.created_by_id %}
+            <a href="{% url 'delete_issue' issue.id %}" class="taiga-delete-btn" title="Delete issue" aria-label="Delete issue">
+                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
+            </a>
+            {% endif %}
+        </div>
+
+    </aside>
+</main>
+
+{% if show_deadline_modal %}
+<div class="taiga-deadline-overlay">
+    <div class="taiga-deadline-modal">
+        <a href="{% url 'issue_detail' issue.id %}" class="taiga-deadline-close">&#10005;</a>
+        <h2>Set due date</h2>
+
+        <form method="post" action="{% url 'create_deadline' issue.id %}" class="taiga-deadline-form">
+            {% csrf_token %}
+
+            <label class="taiga-deadline-label" for="id_due_date">Select date</label>
+            {{ deadline_form.due_date }}
+            {% if deadline_form.due_date.errors %}
+                <small class="field-error">{{ deadline_form.due_date.errors }}</small>
+            {% endif %}
+
+            <label class="taiga-deadline-label" for="id_due_date_reason">Reason for the due date</label>
+            {{ deadline_form.due_date_reason }}
+            {% if deadline_form.due_date_reason.errors %}
+                <small class="field-error">{{ deadline_form.due_date_reason.errors }}</small>
+            {% endif %}
+
+            <button type="submit" class="taiga-deadline-save">Save</button>
+        </form>
+
+        {% if issue.due_date %}
+        <div class="taiga-deadline-delete-form">
+            <a href="{% url 'delete_deadline' issue.id %}" class="taiga-deadline-delete" title="Delete deadline" aria-label="Delete deadline">
+                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if show_watchers_modal %}
+<div class="taiga-deadline-overlay">
+    <div class="taiga-watchers-modal taiga-watchers-modal-compact">
+        <a href="{% url 'issue_detail' issue.id %}" class="taiga-deadline-close">&#10005;</a>
+        <h2>Add watchers</h2>
+
+        <form method="post" action="{% url 'add_watchers' issue.id %}">
+            {% csrf_token %}
+
+            <div class="taiga-watchers-candidates" id="watchers-candidates-list">
+                {% for project_user in project_users %}
+                    <label class="taiga-watcher-candidate" data-name="{{ project_user.username|lower }}">
+                        <input type="checkbox" name="watcher_ids" value="{{ project_user.id }}" {% if project_user.id in watcher_ids %}checked{% endif %}>
+                        <span class="taiga-watcher-candidate-user">
+                            {% if project_user.avatar %}
+                                <img class="taiga-watcher-candidate-avatar" src="{{ project_user.avatar.url }}" alt="" width="30" height="30">
+                            {% else %}
+                                <img class="taiga-watcher-candidate-avatar" src="{% static 'img/default-avatar.svg' %}" alt="" width="30" height="30">
+                            {% endif %}
+                            <span class="taiga-watcher-candidate-name">{{ project_user }}</span>
+                        </span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="taiga-deadline-save taiga-watchers-add-btn">Add</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if show_assigned_modal %}
+<div class="taiga-deadline-overlay">
+    <div class="taiga-watchers-modal">
+        <a href="{% url 'issue_detail' issue.id %}" class="taiga-deadline-close">&#10005;</a>
+        <h2>Add assigned</h2>
+
+        <form method="post" action="{% url 'assign_issue' issue.id %}">
+            {% csrf_token %}
+
+            <div class="taiga-watchers-candidates">
+                <label class="taiga-watcher-candidate">
+                    <input type="radio" name="assigned_to" value="" {% if not issue.assigned_to %}checked{% endif %}>
+                    <span class="taiga-watcher-candidate-name">Unassigned</span>
+                </label>
+                {% for project_user in project_users %}
+                    <label class="taiga-watcher-candidate" data-name="{{ project_user.username|lower }}">
+                        <input type="radio" name="assigned_to" value="{{ project_user.id }}" {% if issue.assigned_to and issue.assigned_to.id == project_user.id %}checked{% endif %}>
+                        <span class="taiga-watcher-candidate-user">
+                            {% if project_user.avatar %}
+                                <img class="taiga-watcher-candidate-avatar" src="{{ project_user.avatar.url }}" alt="" width="30" height="30">
+                            {% else %}
+                                <img class="taiga-watcher-candidate-avatar" src="{% static 'img/default-avatar.svg' %}" alt="" width="30" height="30">
+                            {% endif %}
+                            <span class="taiga-watcher-candidate-name" style="font-size: 18px; font-weight: 600; color: #2f3a45;">{{ project_user }}</span>
+                        </span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="taiga-deadline-save taiga-watchers-add-btn">Assign</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>
+
+

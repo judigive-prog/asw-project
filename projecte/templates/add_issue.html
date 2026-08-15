@@ -1,0 +1,273 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Issue</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2.2">
+    <style>
+        /* Visibility Logic based on Radio Selection */
+        {% for u in form.fields.assigned_to.queryset %}
+        #assign-user-{{ u.id }}:checked ~ .assign-display-wrapper .state-unassigned {
+            display: none;
+        }
+        #assign-user-{{ u.id }}:checked ~ .assign-display-wrapper .empty-icon {
+            display: none;
+        }
+        #assign-user-{{ u.id }}:checked ~ .assign-display-wrapper .state-assigned-{{ u.id }} {
+            display: flex;
+        }
+        #assign-user-{{ u.id }}:checked ~ .assign-display-wrapper .avatar-{{ u.id }} {
+            display: block;
+        }
+        {% endfor %}
+    </style>
+</head>
+<body>
+
+<div class="modal-overlay">
+    <div class="modal">
+        <a href="{% url 'issue_list' %}" class="modal-close">&#x2715;</a>
+        <div class="modal-title">New issue</div>
+
+        <form method="post" class="modal-form" id="create-issue-form">
+            {% csrf_token %}
+            <div class="modal-body">
+
+                <div class="modal-left">
+                    <input
+                        class="field-subject"
+                        type="text"
+                        name="subject"
+                        placeholder="Subject"
+                        value="{{ form.subject.value|default:'' }}"
+                        required
+                    >
+                    {% if form.subject.errors %}
+                        <small class="field-error">{{ form.subject.errors }}</small>
+                    {% endif %}
+
+                    <div class="taiga-tags-container add-issue-tags-static">
+                        <p class="add-issue-helper">Select existing tags</p>
+                        <div class="add-issue-existing-tags">
+                            {% for tag in all_tags %}
+                            <label class="add-issue-tag-option">
+                                <input type="checkbox" name="tag_ids" value="{{ tag.id }}">
+                                <span class="issue-chip issue-tag-chip {% if tag.color == '#ff5c5c' %}color-bg-red{% elif tag.color == '#ffb020' %}color-bg-orange{% elif tag.color == '#ffd43b' %}color-bg-yellow{% elif tag.color == '#2f6fed' %}color-bg-blue{% elif tag.color == '#20c997' %}color-bg-green{% elif tag.color == '#845ef7' %}color-bg-purple{% else %}color-bg-gray{% endif %}">{{ tag.name }}</span>
+                            </label>
+                            {% empty %}
+                            <p class="add-issue-helper">No tags available yet.</p>
+                            {% endfor %}
+                        </div>
+
+                        <p class="add-issue-helper">Create new tag</p>
+                        <div class="taiga-tag-form-static add-issue-tag-create-form">
+                            <input type="text" id="new-tag-name" class="taiga-tag-input add-issue-tag-input" placeholder="Tag name..." autocomplete="off">
+                            <div class="color-options add-issue-color-options">
+                                {% for val, label in COLOR_CHOICES %}
+                                <div class="color-option-item">
+                                    <input
+                                        type="radio"
+                                        id="new-tag-color-{{ forloop.counter }}"
+                                        name="new_tag_color"
+                                        value="{{ val }}"
+                                        class="color-radio-input"
+                                        {% if forloop.first %}checked{% endif %}
+                                    >
+                                    <label
+                                        for="new-tag-color-{{ forloop.counter }}"
+                                        class="color-radio-label"
+                                        style="background-color: {{ val }};"
+                                        title="{{ label }}"
+                                    ></label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <button type="button" id="add-new-tag-btn" class="taiga-tag-save-btn add-issue-tag-add-btn">Add tag</button>
+                        </div>
+
+                        <div id="new-tags-preview" class="issue-tags-list add-issue-new-tags-preview"></div>
+                        <input type="hidden" name="tags_data" id="tags-data-input" value="[]">
+                    </div>
+
+                    <textarea
+                        class="field-description"
+                        name="description"
+                        placeholder="Please add descriptive text to help others better understand this issue"
+                    >{{ form.description.value|default:'' }}</textarea>
+                    {% if form.description.errors %}
+                        <small class="field-error">{{ form.description.errors }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="modal-right" style="padding-bottom: 80px;">
+                    <div class="meta-row">
+                        <span class="meta-label">status</span>
+                        <div class="meta-value">
+                            {{ form.status }}
+                        </div>
+                    </div>
+
+                    <div class="meta-row">
+                        <div class="meta-value taiga-custom-assign">
+                            <!-- Hidden inputs for radio state -->
+                            <input type="radio" name="assigned_to" value="" id="assign-none" class="hidden-input" {% if not form.assigned_to.value %}checked{% endif %}>
+                            {% for u in form.fields.assigned_to.queryset %}
+                                <input type="radio" name="assigned_to" value="{{ u.id }}" id="assign-user-{{ u.id }}" class="hidden-input" {% if form.assigned_to.value|stringformat:"s" == u.id|stringformat:"s" %}checked{% endif %}>
+                            {% endfor %}
+
+                            <!-- Dropdown Toggle -->
+                            <input type="checkbox" id="toggle-assign-dropdown" class="hidden-input">
+                            <label for="toggle-assign-dropdown" class="dropdown-closer-overlay"></label>
+
+                            <div class="assign-display-wrapper">
+                                <div class="assign-icon-box">
+                                    <div class="empty-icon"></div>
+                                    {% for u in form.fields.assigned_to.queryset %}
+                                        {% if u.avatar %}
+                                            <img src="{{ u.avatar.url }}" class="assign-avatar avatar-{{ u.id }}" alt="">
+                                        {% else %}
+                                            <img src="{% static 'img/default-avatar.svg' %}" class="assign-avatar avatar-{{ u.id }}" alt="">
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+
+                                <div class="assign-text-area">
+                                    <div class="state-unassigned">
+                                        <label for="toggle-assign-dropdown" class="turquoise-link">Assign</label> or
+                                        <label for="assign-user-{{ request.user.id }}" class="turquoise-link">Assign to me</label>
+                                    </div>
+                                    {% for u in form.fields.assigned_to.queryset %}
+                                        <div class="state-assigned-{{ u.id }} assigned-info">
+                                            <span class="candidate-name" style="font-size: 18px; font-weight: 600; color: #2f3a45;">{{ u.display_name }}</span>
+                                            <label for="assign-none" class="unassign-cross">×</label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Dropdown Menu -->
+                            <div class="assign-dropdown-menu">
+                                {% for u in form.fields.assigned_to.queryset %}
+                                    <label for="assign-user-{{ u.id }}" class="dropdown-item" onclick="document.getElementById('toggle-assign-dropdown').checked = false;">
+                                        {% if u.avatar %}
+                                            <img src="{{ u.avatar.url }}" alt="" class="dropdown-avatar">
+                                        {% else %}
+                                            <img src="{% static 'img/default-avatar.svg' %}" alt="" class="dropdown-avatar">
+                                        {% endif %}
+                                        <span class="dropdown-username">{{ u.username }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="meta-row">
+                        <span class="meta-label">priority</span>
+                        <div class="meta-value">
+                            {{ form.priority }}
+                        </div>
+                    </div>
+
+                    <div class="meta-row">
+                        <span class="meta-label">type</span>
+                        <div class="meta-value">
+                            {{ form.type }}
+                        </div>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">severity</span>
+                        <div class="meta-value">
+                            {{ form.severity }}
+                        </div>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">due date</span>
+                        <div class="meta-value">{{ form.due_date }}</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-create">CREATE</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const addBtn = document.getElementById('add-new-tag-btn');
+        const nameInput = document.getElementById('new-tag-name');
+        const colorRadios = document.querySelectorAll('input[name="new_tag_color"]');
+        const preview = document.getElementById('new-tags-preview');
+        const hiddenInput = document.getElementById('tags-data-input');
+        const form = document.getElementById('create-issue-form');
+
+        if (!addBtn || !nameInput || !colorRadios.length || !preview || !hiddenInput || !form) {
+            return;
+        }
+
+        const tags = [];
+        const colorClassMap = {
+            '#ff5c5c': 'color-bg-red',
+            '#ffb020': 'color-bg-orange',
+            '#ffd43b': 'color-bg-yellow',
+            '#2f6fed': 'color-bg-blue',
+            '#20c997': 'color-bg-green',
+            '#845ef7': 'color-bg-purple'
+        };
+
+        function renderTags() {
+            preview.innerHTML = '';
+            tags.forEach((tag, index) => {
+                const chip = document.createElement('span');
+                const colorClass = colorClassMap[tag.color] || 'color-bg-gray';
+                chip.className = `issue-tag-chip ${colorClass}`;
+                chip.textContent = tag.name;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'add-issue-chip-remove';
+                removeBtn.textContent = ' ×';
+                removeBtn.addEventListener('click', () => {
+                    tags.splice(index, 1);
+                    hiddenInput.value = JSON.stringify(tags);
+                    renderTags();
+                });
+
+                chip.appendChild(removeBtn);
+                preview.appendChild(chip);
+            });
+        }
+
+        function addTag() {
+            const name = nameInput.value.trim();
+            const selectedColor = document.querySelector('input[name="new_tag_color"]:checked');
+            const color = selectedColor ? selectedColor.value : '#888888';
+            if (!name) return;
+            const exists = tags.some((t) => t.name.toLowerCase() === name.toLowerCase());
+            if (exists) return;
+            tags.push({ name, color });
+            hiddenInput.value = JSON.stringify(tags);
+            renderTags();
+            nameInput.value = '';
+            nameInput.focus();
+        }
+
+        addBtn.addEventListener('click', addTag);
+        nameInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addTag();
+            }
+        });
+
+        form.addEventListener('submit', () => {
+            hiddenInput.value = JSON.stringify(tags);
+        });
+    })();
+</script>
+</body>
+</html>

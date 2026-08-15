@@ -1,0 +1,579 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - {% if active_tab == 'types' %}Types{% elif active_tab == 'severities' %}Severities{% elif active_tab == 'tags' %}Tags{% elif active_tab == 'due_dates' %}Due Dates{% elif active_tab == 'priorities' %}Priorities{% else %}Statuses{% endif %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.3">
+</head>
+<body class="taiga-list-body">
+
+<div class="taiga-shell">
+    <aside class="taiga-leftbar" aria-label="Primary navigation">
+        <a href="{% url 'issue_list' %}" class="taiga-leftbar-item" title="Issues" aria-label="Issues">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6h12M8 12h12M8 18h12"></path>
+                <circle cx="4" cy="6" r="1"></circle>
+                <circle cx="4" cy="12" r="1"></circle>
+                <circle cx="4" cy="18" r="1"></circle>
+            </svg>
+        </a>
+        <a href="{% url 'settings' %}" class="taiga-leftbar-item taiga-leftbar-item-active" title="Settings" aria-label="Settings">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V22a2 2 0 1 1-4 0v-.08a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H2a2 2 0 1 1 0-4h.08a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10.04 2.08V2a2 2 0 1 1 4 0v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.03H22a2 2 0 1 1 0 4h-.08A1.7 1.7 0 0 0 20.36 15z"></path>
+            </svg>
+        </a>
+        <a href="{% url 'user_profile' request.user.id %}" class="taiga-leftbar-item" title="Profile" aria-label="Profile">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c1.6-3.6 4.2-5.3 8-5.3s6.4 1.7 8 5.3"></path>
+            </svg>
+        </a>
+    </aside>
+
+    <div class="taiga-shell-main">
+        <div class="topbar topbar-list">
+            <a href="{% url 'issue_list' %}" class="topbar-project-link">
+                <span class="topbar-project-text">asw2526q2-it222</span>
+            </a>
+            <div class="topbar-right-group">
+                {% include 'includes/topbar_user_menu.html' %}
+            </div>
+        </div>
+
+<div class="settings-layout">
+
+    <!-- barra lateral con las diferents paginas -->
+    <aside class="settings-sidebar">
+        <h3>Settings</h3>
+
+        <div class="settings-group">
+            <p class="settings-group-title">Project</p>
+            <a class="{% if active_tab == 'statuses' %}active{% endif %}" href="{% url 'settings' %}?tab=statuses">Statuses</a>
+            <a class="{% if active_tab == 'priorities' %}active{% endif %}" href="{% url 'settings' %}?tab=priorities">Priorities</a>
+            <a class="{% if active_tab == 'types' %}active{% endif %}" href="{% url 'settings' %}?tab=types">Types</a>
+            <a class="{% if active_tab == 'severities' %}active{% endif %}" href="{% url 'settings' %}?tab=severities">Severities</a>
+            <a class="{% if active_tab == 'tags' %}active{% endif %}" href="{% url 'settings' %}?tab=tags">Tags</a>
+            <a class="{% if active_tab == 'due_dates' %}active{% endif %}" href="{% url 'settings' %}?tab=due_dates">Due Dates</a>
+        </div>
+    </aside>
+
+    <!-- contenido por paginas -->
+    <main class="settings-content">
+        <!-- contenido de priorities -->
+        {% if active_tab == 'priorities' %}
+            <div class="settings-header">
+                <div>
+                    <h2>Priorities</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Specify the priorities your issues will have</p>
+                </div>
+                <a href="#settings-create-overlay" class="settings-btn-primary">+ New Priority</a>
+            </div>
+
+            <table class="settings-table taiga-manage-table">
+                <thead>
+                <tr>
+                    <th style="width: 60px;">Color</th>
+                    <th>Name</th>
+                    <th style="width: 100px;">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for p in priorities %}
+                <tr class="manage-row" data-id="{{ p.id }}">
+                    <td><span class="color-dot" style="background: {{ p.color }}; width: 20px; height: 20px;"></span></td>
+                    <td class="name-cell">
+                        <span class="display-name">{{ p.name }}</span>
+                        <details class="manage-edit-details">
+                            <summary class="btn-row-edit manage-edit-summary" title="Edit Priority">Edit</summary>
+                            <form method="POST" action="{% url 'priority_edit' p.id %}" class="inline-edit-form">
+                                {% csrf_token %}
+                                <input type="text" name="name" value="{{ p.name }}" class="inline-name-input">
+                                <div class="inline-color-options">
+                                    {% for val, label in COLOR_CHOICES %}
+                                    <label class="inline-color-label" style="background: {{ val }};" title="{{ label }}">
+                                        <input type="radio" name="color" value="{{ val }}" {% if p.color == val %}checked{% endif %}>
+                                        <span class="color-checkmark"></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="inline-actions">
+                                    <button type="submit" class="btn-inline-save" title="Save">✔</button>
+                                </div>
+                            </form>
+                        </details>
+                    </td>
+                    <td class="action-btns-cell">
+                        <div class="row-actions">
+                            <a href="{% url 'priority_delete' p.id %}" class="btn-row-delete" title="Delete Priority" aria-label="Delete Priority">
+                                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">No priorities defined yet.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+        {% elif active_tab == 'types' %}
+            <div class="settings-header">
+                <div>
+                    <h2>Types</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Specify the types your issues could be</p>
+                </div>
+                <a href="#settings-create-overlay" class="settings-btn-primary">+ New Type</a>
+            </div>
+
+            <table class="settings-table taiga-manage-table">
+                <thead>
+                <tr>
+                    <th style="width: 60px;">Color</th>
+                    <th>Name</th>
+                    <th style="width: 100px;">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for t in types %}
+                <tr class="manage-row" data-id="{{ t.id }}">
+                    <td><span class="color-dot" style="background: {{ t.color }}; width: 20px; height: 20px;"></span></td>
+                    <td class="name-cell">
+                        <span class="display-name">{{ t.name }}</span>
+                        <details class="manage-edit-details">
+                            <summary class="btn-row-edit manage-edit-summary" title="Edit Type">Edit</summary>
+                            <form method="POST" action="{% url 'type_edit' t.id %}" class="inline-edit-form">
+                                {% csrf_token %}
+                                <input type="text" name="name" value="{{ t.name }}" class="inline-name-input">
+                                <div class="inline-color-options">
+                                    {% for val, label in COLOR_CHOICES %}
+                                    <label class="inline-color-label" style="background: {{ val }};" title="{{ label }}">
+                                        <input type="radio" name="color" value="{{ val }}" {% if t.color == val %}checked{% endif %}>
+                                        <span class="color-checkmark"></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="inline-actions">
+                                    <button type="submit" class="btn-inline-save" title="Save">✔</button>
+                                </div>
+                            </form>
+                        </details>
+                    </td>
+                    <td class="action-btns-cell">
+                        <div class="row-actions">
+                            <a href="{% url 'type_delete' t.id %}" class="btn-row-delete" title="Delete Type" aria-label="Delete Type">
+                                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">No types defined yet.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+        {% elif active_tab == 'severities' %}
+            <div class="settings-header">
+                <div>
+                    <h2>Severities</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Specify the severities your issues will have</p>
+                </div>
+                <a href="#settings-create-overlay" class="settings-btn-primary">+ New Severity</a>
+            </div>
+
+            <table class="settings-table taiga-manage-table">
+                <thead>
+                <tr>
+                    <th style="width: 60px;">Color</th>
+                    <th>Name</th>
+                    <th style="width: 100px;">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for s in severities %}
+                <tr class="manage-row" data-id="{{ s.id }}">
+                    <td><span class="color-dot" style="background: {{ s.color }}; width: 20px; height: 20px;"></span></td>
+                    <td class="name-cell">
+                        <span class="display-name">{{ s.name }}</span>
+                        <details class="manage-edit-details">
+                            <summary class="btn-row-edit manage-edit-summary" title="Edit Severity">Edit</summary>
+                            <form method="POST" action="{% url 'severity_edit' s.id %}" class="inline-edit-form">
+                                {% csrf_token %}
+                                <input type="text" name="name" value="{{ s.name }}" class="inline-name-input">
+                                <div class="inline-color-options">
+                                    {% for val, label in COLOR_CHOICES %}
+                                    <label class="inline-color-label" style="background: {{ val }};" title="{{ label }}">
+                                        <input type="radio" name="color" value="{{ val }}" {% if s.color == val %}checked{% endif %}>
+                                        <span class="color-checkmark"></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="inline-actions">
+                                    <button type="submit" class="btn-inline-save" title="Save">✔</button>
+                                </div>
+                            </form>
+                        </details>
+                    </td>
+                    <td class="action-btns-cell">
+                        <div class="row-actions">
+                            <a href="{% url 'severity_delete' s.id %}" class="btn-row-delete" title="Delete Severity" aria-label="Delete Severity">
+                                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">No severities defined yet.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+        {% elif active_tab == 'tags' %}
+            <div class="settings-header">
+                <div>
+                    <h2>Tags</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">View and edit the color of your tags</p>
+                </div>
+                <a href="#settings-create-overlay" class="settings-btn-primary">+ New Tag</a>
+            </div>
+
+            <table class="settings-table taiga-manage-table">
+                <thead>
+                <tr>
+                    <th style="width: 60px;">Color</th>
+                    <th>Name</th>
+                    <th style="width: 100px;">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for t in tags %}
+                <tr class="manage-row" data-id="{{ t.id }}">
+                    <td><span class="color-dot" style="background: {{ t.color }}; width: 20px; height: 20px;"></span></td>
+                    <td class="name-cell">
+                        <span class="display-name">{{ t.name }}</span>
+                        <details class="manage-edit-details">
+                            <summary class="btn-row-edit manage-edit-summary" title="Edit Tag">Edit</summary>
+                            <form method="POST" action="{% url 'tag_edit' t.id %}" class="inline-edit-form">
+                                {% csrf_token %}
+                                <input type="text" name="name" value="{{ t.name }}" class="inline-name-input">
+                                <div class="inline-color-options">
+                                    {% for val, label in COLOR_CHOICES %}
+                                    <label class="inline-color-label" style="background: {{ val }};" title="{{ label }}">
+                                        <input type="radio" name="color" value="{{ val }}" {% if t.color == val %}checked{% endif %}>
+                                        <span class="color-checkmark"></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="inline-actions">
+                                    <button type="submit" class="btn-inline-save" title="Save">✔</button>
+                                </div>
+                            </form>
+                        </details>
+                    </td>
+                    <td class="action-btns-cell">
+                        <div class="row-actions">
+                            <a href="{% url 'tag_delete' t.id %}" class="btn-row-delete" title="Delete Tag" aria-label="Delete Tag">
+                                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">No tags defined yet.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+        {% elif active_tab == 'due_dates' %}
+            <div class="settings-header">
+                <div>
+                    <h2>Due Dates</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Specify the due dates status your issues will go through if selected</p>
+                </div>
+                <a href="#settings-create-overlay" class="settings-btn-primary">+ New Due Date Config</a>
+            </div>
+
+            <table class="settings-table taiga-manage-table">
+                <thead>
+                <tr>
+                    <th style="width: 60px;">Color</th>
+                    <th>Name</th>
+                    <th>Days to due date</th>
+                    <th>Before/after</th>
+                    <th style="width: 100px;">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for d in due_dates %}
+                <tr class="manage-row" data-id="{{ d.id }}">
+                    <td><span class="color-dot" style="background: {{ d.color }}; width: 20px; height: 20px;"></span></td>
+                    <td class="name-cell">
+                        <span class="display-name">{{ d.name }}</span>
+                        <details class="manage-edit-details">
+                            <summary class="btn-row-edit manage-edit-summary" title="Edit Due Date Config">Edit</summary>
+                            <form method="POST" action="{% url 'due_date_edit' d.id %}" class="inline-edit-form">
+                                {% csrf_token %}
+                                <input type="text" name="name" value="{{ d.name }}" class="inline-name-input" placeholder="Name">
+                                <input type="number" name="days_to_due_date" value="{% if d.days_to_due_date != None %}{{ d.days_to_due_date }}{% endif %}" class="inline-name-input" style="width: 80px;" placeholder="Days">
+                                <select name="before_after" class="priority-select" style="width: 100px;">
+                                    <option value="">-- None --</option>
+                                    <option value="before" {% if d.before_after == 'before' %}selected{% endif %}>Before</option>
+                                    <option value="after" {% if d.before_after == 'after' %}selected{% endif %}>After</option>
+                                </select>
+                                <div class="inline-color-options">
+                                    {% for val, label in COLOR_CHOICES %}
+                                    <label class="inline-color-label" style="background: {{ val }};" title="{{ label }}">
+                                        <input type="radio" name="color" value="{{ val }}" {% if d.color == val %}checked{% endif %}>
+                                        <span class="color-checkmark"></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="inline-actions">
+                                    <button type="submit" class="btn-inline-save" title="Save">✔</button>
+                                </div>
+                            </form>
+                        </details>
+                    </td>
+                    <td>{% if d.days_to_due_date != None %}{{ d.days_to_due_date }}{% else %}-{% endif %}</td>
+                    <td>{{ d.get_before_after_display|default:"-" }}</td>
+                    <td class="action-btns-cell">
+                        <div class="row-actions">
+                            <a href="{% url 'due_date_delete' d.id %}" class="btn-row-delete" title="Delete Due Date" aria-label="Delete Due Date">
+                                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-light); padding: 20px;">No due date configurations defined yet.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+        {% elif active_tab == 'statuses' %}
+            <div class="settings-header">
+                <div>
+                    <h2>Statuses</h2>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Specify the statuses your issues will go through</p>
+                </div>
+                <a href="#settings-create-overlay" class="settings-btn-primary">+ New Status</a>
+            </div>
+
+            <table class="settings-table taiga-manage-table">
+                <thead>
+                <tr>
+                    <th style="width: 60px;">Color</th>
+                    <th>Name</th>
+                    <th>Closed</th>
+                    <th style="width: 100px;">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for s in statuses %}
+                <tr class="manage-row" data-id="{{ s.id }}">
+                    <td><span class="color-dot" style="background: {{ s.color }}; width: 20px; height: 20px;"></span></td>
+                    <td class="name-cell">
+                        <span class="display-name">{{ s.name }}</span>
+                        <details class="manage-edit-details">
+                            <summary class="btn-row-edit manage-edit-summary" title="Edit Status">Edit</summary>
+                            <form method="POST" action="{% url 'status_edit' s.id %}" class="inline-edit-form">
+                                {% csrf_token %}
+                                <input type="text" name="name" value="{{ s.name }}" class="inline-name-input">
+                                <label style="display: block; margin-top: 10px;">
+                                    <input type="checkbox" name="is_closed" {% if s.is_closed %}checked{% endif %}> Closed
+                                </label>
+                                <div class="inline-color-options">
+                                    {% for val, label in COLOR_CHOICES %}
+                                    <label class="inline-color-label" style="background: {{ val }};" title="{{ label }}">
+                                        <input type="radio" name="color" value="{{ val }}" {% if s.color == val %}checked{% endif %}>
+                                        <span class="color-checkmark"></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="inline-actions">
+                                    <button type="submit" class="btn-inline-save" title="Save">✔</button>
+                                </div>
+                            </form>
+                        </details>
+                    </td>
+                    <td>{% if s.is_closed %}Yes{% else %}No{% endif %}</td>
+                    <td class="action-btns-cell">
+                        <div class="row-actions">
+                            <a href="{% url 'status_delete' s.id %}" class="btn-row-delete" title="Delete Status" aria-label="Delete Status">
+                                <svg class="taiga-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                                    <path d="M6 6l1 14a1 1 0 0 0 1 .93h8a1 1 0 0 0 1-.93L18 6"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-light); padding: 20px;">No statuses defined yet.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
+    </main>
+
+</div>
+
+<!-- POPUP -->
+<div id="settings-create-overlay" class="modal-overlay settings-create-overlay">
+    <div class="modal-box settings-create-modal">
+        <a href="{% url 'settings' %}?tab={{ active_tab }}" class="modal-close" aria-label="Close">✕</a>
+        <h2 class="settings-create-title">
+            {% if active_tab == 'types' %}New Type{% elif active_tab == 'severities' %}New Severity{% elif active_tab == 'tags' %}New Tag{% elif active_tab == 'due_dates' %}New Due Date Config{% elif active_tab == 'statuses' %}New Status{% else %}New Priority{% endif %}
+        </h2>
+
+        <form method="POST" action="{% if active_tab == 'types' %}{% url 'type_create' %}{% elif active_tab == 'severities' %}{% url 'severity_create' %}{% elif active_tab == 'tags' %}{% url 'tag_create' %}{% elif active_tab == 'due_dates' %}{% url 'due_date_create' %}{% elif active_tab == 'statuses' %}{% url 'status_create' %}{% else %}{% url 'priority_create' %}{% endif %}" class="settings-create-form">
+            {% csrf_token %}
+
+            <div class="settings-create-field">
+                <label class="settings-create-label">Name</label>
+                {% if active_tab == 'types' %}
+                    {{ type_form.name }}
+                {% elif active_tab == 'severities' %}
+                    {{ severity_form.name }}
+                {% elif active_tab == 'tags' %}
+                    {{ tag_form.name }}
+                {% elif active_tab == 'due_dates' %}
+                    {{ due_date_form.name }}
+                {% elif active_tab == 'priorities' %}
+                    {{ priority_form.name }}
+                {% else %}
+                    {{ status_form.name }}
+                {% endif %}
+            </div>
+
+            {% if active_tab == 'statuses' %}
+            <div class="settings-create-field">
+                <label class="settings-create-label">Closed</label>
+                {{ status_form.is_closed }}
+            </div>
+            {% endif %}
+
+            {% if active_tab == 'due_dates' %}
+            <div class="settings-create-grid">
+                <div class="settings-create-field">
+                    <label class="settings-create-label">Days to due date</label>
+                    {{ due_date_form.days_to_due_date }}
+                </div>
+                <div class="settings-create-field">
+                    <label class="settings-create-label">Before/after</label>
+                    {{ due_date_form.before_after }}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="settings-create-field">
+                <label class="settings-create-label">Select Color</label>
+                <div class="color-options">
+                    {% if active_tab == 'types' %}
+                        {% for choice in type_form.color %}
+                        <div class="color-option-item">
+                            {{ choice.tag }}
+                            <label for="{{ choice.id_for_label }}" class="color-radio-label" style="background-color: {{ choice.data.value }};" title="{{ choice.choice_label }}"></label>
+                        </div>
+                        {% endfor %}
+                    {% elif active_tab == 'severities' %}
+                        {% for choice in severity_form.color %}
+                        <div class="color-option-item">
+                            {{ choice.tag }}
+                            <label for="{{ choice.id_for_label }}" class="color-radio-label" style="background-color: {{ choice.data.value }};" title="{{ choice.choice_label }}"></label>
+                        </div>
+                        {% endfor %}
+                    {% elif active_tab == 'tags' %}
+                        {% for choice in tag_form.color %}
+                        <div class="color-option-item">
+                            {{ choice.tag }}
+                            <label for="{{ choice.id_for_label }}" class="color-radio-label" style="background-color: {{ choice.data.value }};" title="{{ choice.choice_label }}"></label>
+                        </div>
+                        {% endfor %}
+                    {% elif active_tab == 'due_dates' %}
+                        {% for choice in due_date_form.color %}
+                        <div class="color-option-item">
+                            {{ choice.tag }}
+                            <label for="{{ choice.id_for_label }}" class="color-radio-label" style="background-color: {{ choice.data.value }};" title="{{ choice.choice_label }}"></label>
+                        </div>
+                        {% endfor %}
+                    {% elif active_tab == 'statuses' %}
+                        {% for choice in status_form.color %}
+                        <div class="color-option-item">
+                            {{ choice.tag }}
+                            <label for="{{ choice.id_for_label }}" class="color-radio-label" style="background-color: {{ choice.data.value }};" title="{{ choice.choice_label }}"></label>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        {% for choice in priority_form.color %}
+                        <div class="color-option-item">
+                            {{ choice.tag }}
+                            <label for="{{ choice.id_for_label }}" class="color-radio-label" style="background-color: {{ choice.data.value }};" title="{{ choice.choice_label }}"></label>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="settings-create-actions">
+                <a href="{% url 'settings' %}?tab={{ active_tab }}" class="btn-cancel settings-create-cancel">Cancel</a>
+                <button type="submit" class="settings-btn-primary settings-create-submit">Done</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    </div>
+</div>
+
+</body>
+</html>

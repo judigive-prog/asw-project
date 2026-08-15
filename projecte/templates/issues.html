@@ -1,0 +1,393 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title|default:'Issues' }}</title>
+    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2.2">
+</head>
+<body class="taiga-list-body">
+
+<div class="taiga-shell">
+    <aside class="taiga-leftbar" aria-label="Primary navigation">
+        <a href="{% url 'issue_list' %}" class="taiga-leftbar-item taiga-leftbar-item-active" title="Issues" aria-label="Issues">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 6h12M8 12h12M8 18h12"></path>
+                <circle cx="4" cy="6" r="1"></circle>
+                <circle cx="4" cy="12" r="1"></circle>
+                <circle cx="4" cy="18" r="1"></circle>
+            </svg>
+        </a>
+        <a href="{% url 'settings' %}" class="taiga-leftbar-item" title="Settings" aria-label="Settings">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V22a2 2 0 1 1-4 0v-.08a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H2a2 2 0 1 1 0-4h.08a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10.04 2.08V2a2 2 0 1 1 4 0v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.03H22a2 2 0 1 1 0 4h-.08A1.7 1.7 0 0 0 20.36 15z"></path>
+            </svg>
+        </a>
+        <a href="{% url 'user_profile' request.user.id %}" class="taiga-leftbar-item" title="Profile" aria-label="Profile">
+            <svg class="taiga-leftbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c1.6-3.6 4.2-5.3 8-5.3s6.4 1.7 8 5.3"></path>
+            </svg>
+        </a>
+    </aside>
+
+    <div class="taiga-shell-main">
+        <div class="topbar topbar-list">
+            <a href="{% url 'issue_list' %}" class="topbar-project-link">
+                <span class="topbar-project-text">asw2526q2-it222</span>
+            </a>
+            <div class="topbar-right-group">
+                {% include 'includes/topbar_user_menu.html' %}
+            </div>
+        </div>
+
+<div class="page-header">
+    <h1>{{ page_title|default:'Issues' }}</h1>
+</div>
+
+<div class="toolbar">
+    <form method="GET" action="{% url 'issue_list' %}" class="toolbar-search-form">
+        <input class="toolbar-search" type="text" name="q" placeholder="subject or reference" value="{{ search_query|default:'' }}">
+        <button type="submit" class="btn-search" aria-label="Search">⌕</button>
+        {% if search_query %}
+            <a href="{% url 'issue_list' %}" class="btn-clear-search">Clear</a>
+        {% endif %}
+    </form>
+
+    <details class="filters-dropdown" {% if selected_types or selected_severities or selected_priorities or selected_statuses or selected_assigned_tos or selected_tags or selected_created_bys %}open{% endif %}>
+        <summary class="btn-filters">Filters</summary>
+
+        <div id="filters-panel" class="filters-panel">
+            <div class="selected-filters">
+                {% for f in selected_types %}
+                <span class="selected-filter">Type: {{ f }} <a href="?{% for k,v in request.GET.items %}{% if k != 'filter_type' or v != f %}{{ k }}={{ v }}&{% endif %}{% endfor %}">x</a></span>
+                {% endfor %}
+                {% for f in selected_severities %}
+                <span class="selected-filter">Severity: {{ f }} <a href="?{% for k,v in request.GET.items %}{% if k != 'filter_severity' or v != f %}{{ k }}={{ v }}&{% endif %}{% endfor %}">x</a></span>
+                {% endfor %}
+                {% for f in selected_priorities %}
+                <span class="selected-filter">Priority: {{ f }} <a href="?{% for k,v in request.GET.items %}{% if k != 'filter_priority' or v != f %}{{ k }}={{ v }}&{% endif %}{% endfor %}">x</a></span>
+                {% endfor %}
+                {% for f in selected_statuses %}
+                <span class="selected-filter">Status: {{ f }} <a href="?{% for k,v in request.GET.items %}{% if k != 'filter_status' or v != f %}{{ k }}={{ v }}&{% endif %}{% endfor %}">x</a></span>
+                {% endfor %}
+                {% for f in selected_assigned_tos %}
+                <span class="selected-filter">Assigned to: {{ f }} <a href="?{% for k,v in request.GET.items %}{% if k != 'filter_assigned_to' or v != f %}{{ k }}={{ v }}&{% endif %}{% endfor %}">x</a></span>
+                {% endfor %}
+                {% for f in selected_tags %}
+                <span class="selected-filter">Tags: {{ f }} <a href="?{% for k,v in request.GET.items %}{% if k != 'filter_tags' or v != f %}{{ k }}={{ v }}&{% endif %}{% endfor %}">x</a></span>
+                {% endfor %}
+                {% for f in selected_created_bys %}
+                <span class="selected-filter">Created by: {{ f }} <a href="?{% for k,v in request.GET.items %}{% if k != 'filter_created_by' or v != f %}{{ k }}={{ v }}&{% endif %}{% endfor %}">x</a></span>
+                {% endfor %}
+            </div>
+            <div class="filter-groups">
+                <div class="filter-group">
+                    <span class="filter-btn">Type</span>
+                    <div class="filter-values" id="type-values">
+                        {% for t in types %}
+                        <a class="{% if t in selected_types %}selected{% endif %}" href="{% if t in selected_types %}?{% for k,v in request.GET.items %}{% if k != 'filter_type' or v != t %}{{ k }}={{ v }}&{% endif %}{% endfor %}{% else %}?{{ request.GET.urlencode }}&filter_type={{ t }}{% endif %}">{{ t }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-btn">Severity</span>
+                    <div class="filter-values" id="severity-values">
+                        {% for s in severities %}
+                        <a class="{% if s in selected_severities %}selected{% endif %}" href="{% if s in selected_severities %}?{% for k,v in request.GET.items %}{% if k != 'filter_severity' or v != s %}{{ k }}={{ v }}&{% endif %}{% endfor %}{% else %}?{{ request.GET.urlencode }}&filter_severity={{ s }}{% endif %}">{{ s }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-btn">Priority</span>
+                    <div class="filter-values" id="priority-values">
+                        {% for p in priorities %}
+                        <a class="{% if p in selected_priorities %}selected{% endif %}" href="{% if p in selected_priorities %}?{% for k,v in request.GET.items %}{% if k != 'filter_priority' or v != p %}{{ k }}={{ v }}&{% endif %}{% endfor %}{% else %}?{{ request.GET.urlencode }}&filter_priority={{ p }}{% endif %}">{{ p }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-btn">Status</span>
+                    <div class="filter-values" id="status-values">
+                        {% for st in statuses %}
+                        <a class="{% if st.name in selected_statuses %}selected{% endif %}" href="{% if st.name in selected_statuses %}?{% for k,v in request.GET.items %}{% if k != 'filter_status' or v != st.name %}{{ k }}={{ v }}&{% endif %}{% endfor %}{% else %}?{{ request.GET.urlencode }}&filter_status={{ st.name }}{% endif %}">{{ st.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-btn">Assigned to</span>
+                    <div class="filter-values" id="assigned_to-values">
+                        {% for a in assigned_tos %}
+                        <a class="{% if a in selected_assigned_tos %}selected{% endif %}" href="{% if a in selected_assigned_tos %}?{% for k,v in request.GET.items %}{% if k != 'filter_assigned_to' or v != a %}{{ k }}={{ v }}&{% endif %}{% endfor %}{% else %}?{{ request.GET.urlencode }}&filter_assigned_to={{ a }}{% endif %}">{{ a }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-btn">Tags</span>
+                    <div class="filter-values" id="tags-values">
+                        {% for tg in tags %}
+                        <a class="{% if tg in selected_tags %}selected{% endif %}" href="{% if tg in selected_tags %}?{% for k,v in request.GET.items %}{% if k != 'filter_tags' or v != tg %}{{ k }}={{ v }}&{% endif %}{% endfor %}{% else %}?{{ request.GET.urlencode }}&filter_tags={{ tg }}{% endif %}">{{ tg }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-btn">Created by</span>
+                    <div class="filter-values" id="created_by-values">
+                        {% for c in created_bys %}
+                        <a class="{% if c in selected_created_bys %}selected{% endif %}" href="{% if c in selected_created_bys %}?{% for k,v in request.GET.items %}{% if k != 'filter_created_by' or v != c %}{{ k }}={{ v }}&{% endif %}{% endfor %}{% else %}?{{ request.GET.urlencode }}&filter_created_by={{ c }}{% endif %}">{{ c }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <a href="{% url 'add_issue' %}" class="btn-new-issue">+ NEW ISSUE</a>
+    <a href="#bulk-insert-overlay" class="btn-bulk-insert" title="Bulk insert issues" aria-label="Bulk insert issues">
+        <span class="btn-bulk-icon" aria-hidden="true">+</span>
+        <span>Bulk insert</span>
+    </a>
+</div>
+
+{% if messages %}
+<div class="flash-messages" aria-live="polite">
+    {% for message in messages %}
+        <div class="flash-message {% if message.tags %}flash-{{ message.tags }}{% endif %}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main class="issues-page">
+<div class="issues-container">
+    {% if issues %}
+    <div class="issues-table-wrap">
+    <table class="issues-table">
+        <thead>
+            <tr>
+                <th>
+                    {% if order_by == 'type' %}
+                        <a href="?order_by=-type{% if search_query %}&q={{ search_query }}{% endif %}">Type ↓</a>
+                    {% elif order_by == '-type' %}
+                        <a href="?order_by=type{% if search_query %}&q={{ search_query }}{% endif %}">Type ↑</a>
+                    {% else %}
+                        <a href="?order_by=type{% if search_query %}&q={{ search_query }}{% endif %}">Type</a>
+                    {% endif %}
+                </th>
+                <th>
+                    {% if order_by == 'severity' %}
+                        <a href="?order_by=-severity{% if search_query %}&q={{ search_query }}{% endif %}">Severity ↓</a>
+                    {% elif order_by == '-severity' %}
+                        <a href="?order_by=severity{% if search_query %}&q={{ search_query }}{% endif %}">Severity ↑</a>
+                    {% else %}
+                        <a href="?order_by=severity{% if search_query %}&q={{ search_query }}{% endif %}">Severity</a>
+                    {% endif %}
+                </th>
+                <th>
+                    {% if order_by == 'priority' %}
+                        <a href="?order_by=-priority{% if search_query %}&q={{ search_query }}{% endif %}">Priority ↓</a>
+                    {% elif order_by == '-priority' %}
+                        <a href="?order_by=priority{% if search_query %}&q={{ search_query }}{% endif %}">Priority ↑</a>
+                    {% else %}
+                        <a href="?order_by=priority{% if search_query %}&q={{ search_query }}{% endif %}">Priority</a>
+                    {% endif %}
+                </th>
+                <th>
+                    {% if order_by == 'subject' %}
+                        <a href="?order_by=-subject{% if search_query %}&q={{ search_query }}{% endif %}">Issue ↓</a>
+                    {% elif order_by == '-subject' %}
+                        <a href="?order_by=subject{% if search_query %}&q={{ search_query }}{% endif %}">Issue ↑</a>
+                    {% else %}
+                        <a href="?order_by=subject{% if search_query %}&q={{ search_query }}{% endif %}">Issue</a>
+                    {% endif %}
+                </th>
+                <th>
+                    {% if order_by == 'status' %}
+                        <a href="?order_by=-status{% if search_query %}&q={{ search_query }}{% endif %}">Status ↓</a>
+                    {% elif order_by == '-status' %}
+                        <a href="?order_by=status{% if search_query %}&q={{ search_query }}{% endif %}">Status ↑</a>
+                    {% else %}
+                        <a href="?order_by=status{% if search_query %}&q={{ search_query }}{% endif %}">Status</a>
+                    {% endif %}
+                </th>
+                <th>
+                    {% if order_by == 'created_at' %}
+                        <a href="?order_by=-created_at{% if search_query %}&q={{ search_query }}{% endif %}">Modified ↓</a>
+                    {% elif order_by == '-created_at' %}
+                        <a href="?order_by=created_at{% if search_query %}&q={{ search_query }}{% endif %}">Modified ↑</a>
+                    {% else %}
+                        <a href="?order_by=created_at{% if search_query %}&q={{ search_query }}{% endif %}">Modified</a>
+                    {% endif %}
+                </th>
+                <th>
+                    {% if order_by == 'assigned_to__username' %}
+                        <a href="?order_by=-assigned_to__username{% if search_query %}&q={{ search_query }}{% endif %}">Assign to ↓</a>
+                    {% elif order_by == '-assigned_to__username' %}
+                        <a href="?order_by=assigned_to__username{% if search_query %}&q={{ search_query }}{% endif %}">Assign to ↑</a>
+                    {% else %}
+                        <a href="?order_by=assigned_to__username{% if search_query %}&q={{ search_query }}{% endif %}">Assign to</a>
+                    {% endif %}
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for issue in issues %}
+            <tr>
+                <td>
+                    {% if issue.type %}
+                        <span class="dot" style="background-color: {{ issue.type.color }} !important;" title="{{ issue.type.name }}"></span>
+                    {% else %}
+                        <span class="dot color-bg-gray" title="No Type"></span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if issue.severity %}
+                        <span class="dot" style="background-color: {{ issue.severity.color }} !important;" title="{{ issue.severity.name }}"></span>
+                    {% else %}
+                        <span class="dot color-bg-gray" title="No Severity"></span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if issue.priority %}
+                        <span class="dot" style="background-color: {{ issue.priority.color }} !important;" title="{{ issue.priority.name }}"></span>
+                    {% else %}
+                        <span class="dot color-bg-gray" title="No Priority"></span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="issue-main-row">
+                        <span class="issue-ref">#{{ issue.id }}</span>
+                        <a class="issue-subject issue-main" href="{% url 'issue_detail' issue.id %}">{{ issue.subject }}</a>
+
+                        {% with config=issue.get_due_date_config %}
+                            {% if config %}
+                                <span title="Due: {{ issue.due_date|date:'d M Y' }}" class="issue-due-icon" style="color: {{ config.color }} !important;">◔</span>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    <div class="issue-tags-list">
+                        {% for tag in issue.tags.all %}
+                            <span class="issue-tag-chip" style="background-color: {{ tag.color }} !important;">{{ tag.name }}</span>
+                        {% endfor %}
+                    </div>
+                </td>
+                <td class="issue-status">
+                    <div class="status-container" data-issue-id="{{ issue.id }}">
+                        <details class="status-dropdown">
+                            <summary class="status-current">{{ issue.status.name|default:"No Status" }}</summary>
+                            <div class="status-menu">
+                                <form method="post" action="{% url 'change_issue_status' issue.id %}" class="status-option-form">
+                                    {% csrf_token %}
+                                    <button type="submit" name="status_id" value="" class="status-option {% if not issue.status %}active{% endif %}">No Status</button>
+                                </form>
+                                {% for status in statuses %}
+                                <form method="post" action="{% url 'change_issue_status' issue.id %}" class="status-option-form">
+                                    {% csrf_token %}
+                                    <button type="submit" name="status_id" value="{{ status.id }}" class="status-option {% if issue.status and issue.status.id == status.id %}active{% endif %}">{{ status.name }}</button>
+                                </form>
+                                {% endfor %}
+                            </div>
+                        </details>
+                    </div>
+                </td>
+                <td class="issue-date">{{ issue.created_at|date:"d M Y" }}</td>
+                <td class="issue-date issue-assignee">
+                    <div class="status-container" data-issue-id="{{ issue.id }}">
+                        <details class="status-dropdown">
+                            <summary class="status-current">
+                                <span class="assignee-cell">
+                                    {% if issue.assigned_to and issue.assigned_to.avatar %}
+                                        <img class="assignee-avatar" src="{{ issue.assigned_to.avatar.url }}" alt="" width="28" height="28">
+                                    {% else %}
+                                        <img class="assignee-avatar assignee-avatar-default" src="{% static 'img/default-avatar.svg' %}" alt="" width="28" height="28">
+                                    {% endif %}
+                                    <span class="assignee-name">
+                                        {% if issue.assigned_to %}
+                                            {{ issue.assigned_to }}
+                                        {% else %}
+                                            Unassigned
+                                        {% endif %}
+                                    </span>
+                                </span>
+                            </summary>
+                            <div class="status-menu">
+                                <form method="post" action="{% url 'assign_issue' issue.id %}" class="status-option-form">
+                                    {% csrf_token %}
+                                    <button type="submit" name="assigned_to" value="" class="status-option {% if not issue.assigned_to %}active{% endif %}">
+                                        <span class="assignee-cell">
+                                            <img class="assignee-avatar assignee-avatar-default" src="{% static 'img/default-avatar.svg' %}" alt="" width="22" height="22">
+                                            <span class="assignee-name">Unassigned</span>
+                                        </span>
+                                    </button>
+                                </form>
+                                {% for assignable_user in assignable_users %}
+                                <form method="post" action="{% url 'assign_issue' issue.id %}" class="status-option-form">
+                                    {% csrf_token %}
+                                    <button type="submit" name="assigned_to" value="{{ assignable_user.id }}" class="status-option {% if issue.assigned_to and issue.assigned_to.id == assignable_user.id %}active{% endif %}">
+                                        <span class="assignee-cell">
+                                            {% if assignable_user.avatar %}
+                                                <img class="assignee-avatar" src="{{ assignable_user.avatar.url }}" alt="" width="22" height="22">
+                                            {% else %}
+                                                <img class="assignee-avatar assignee-avatar-default" src="{% static 'img/default-avatar.svg' %}" alt="" width="22" height="22">
+                                            {% endif %}
+                                            <span class="assignee-name">{{ assignable_user.username }}</span>
+                                        </span>
+                                    </button>
+                                </form>
+                                {% endfor %}
+                            </div>
+                        </details>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        {% if search_query %}
+            <p>No issues found matching "{{ search_query }}"</p>
+            <a href="{% url 'issue_list' %}">View all issues</a>
+        {% else %}
+            <p>There are no issues to report :-)</p>
+            <a href="{% url 'add_issue' %}">Did you find an issue?</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+</main>
+
+<div id="bulk-insert-overlay" class="modal-overlay bulk-overlay">
+    <div class="modal bulk-modal">
+        <a href="#" class="modal-close" aria-label="Close">&#x2715;</a>
+        <div class="modal-title">New bulk insert</div>
+
+        <form method="post" action="{% url 'bulk_insert_issues' %}" class="modal-form bulk-form" id="bulk-insert-form">
+            {% csrf_token %}
+            <div class="bulk-form-body">
+                <label for="bulk-issues-text" class="bulk-label">One item per line</label>
+                <textarea
+                    id="bulk-issues-text"
+                    name="bulk_issues_text"
+                    class="field-description bulk-textarea"
+                    rows="10"
+                    placeholder="One item per line..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="bulk-actions">
+                <a href="#" class="btn-bulk-cancel">CANCEL</a>
+                <button type="submit" class="btn-bulk-save">SAVE</button>
+            </div>
+        </form>
+    </div>
+</div>
+    </div>
+</div>
+
+</body>
+</html>
